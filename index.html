@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.13</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.2.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -1123,6 +1123,7 @@ $('blindChk').onchange=e=>{S.blind=e.target.checked;save();};
 })();
 
 $('startBtn').onclick=()=>{
+  if(USE_W){try{if(!wCtx){wCtx=new (window.AudioContext||window.webkitAudioContext)();}wCtx.resume();}catch(e){}wLoad().catch(()=>{});} // 탭 안에서 오디오 잠금 해제 + 모델 미리 받기
   const dids=pickDialogues(S.topic,S.dcount);
   if(!dids.length)return;
   if(TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
@@ -1312,7 +1313,9 @@ function tick(){
   if(!ans||ans.paused)return;
   const left=ans.end-performance.now();ans.left=left;
   setTimer(left/(S.limit*1000),Math.max(0,left/1000));
-  if(left<=0){const said=ans.interim;evaluate(said?[said]:[],'timeout');return;}
+  if(left<=0){
+    if(USE_W&&(ans.transcribing||(wRec&&wRec.hasSpeech()))){if(wRec)wRec.finish();return;} // 말하는 중/인식 중이면 결과로 채점
+    const said=ans.interim;evaluate(said?[said]:[],'timeout');return;}
   ans.raf=requestAnimationFrame(tick);
 }
 function pauseAnswer(){
@@ -1349,6 +1352,71 @@ let micStream=null;
 function iosPrime(){const md=navigator.mediaDevices;if(!(md&&md.getUserMedia))return Promise.resolve();
   return md.getUserMedia({audio:true}).then(st=>{micStream=st;dbg('mic 경로 열기 ok');}).catch(e=>dbg('mic 경로 열기 실패 '+e.name));}
 function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;dbg('mic 경로 닫기');}} // iOS: 이전 인식이 완전히 끝나기 전에 새로 열면 소리는 받는데 결과가 안 나오다 audio-capture 오류가 남
+
+// ───────── 아이폰: 기기 안에서 Whisper로 음성 인식 (v0.2.0) ─────────
+// 아이폰 사파리의 웹 음성 인식은 페이지당 첫 번째만 작동 → 아이폰은 녹음 + 기기 내 Whisper(tiny.en)로 인식.
+// 강제 지정: 주소에 ?whisper (모든 기기에서 Whisper) / ?native (아이폰에서도 기본 인식)
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent);
+const USE_W=/whisper/i.test(location.search+location.hash)||(IPHONE&&!/native/i.test(location.search+location.hash));
+const W_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+const W_MODEL='onnx-community/whisper-tiny.en';
+let wPipe=null,wLoading=null,wRec=null,wCtx=null;
+function wLoad(onProg){
+  if(wPipe)return Promise.resolve(wPipe);
+  if(wLoading)return wLoading;
+  const files={};
+  wLoading=(async()=>{
+    dbg('whisper 불러오는 중');
+    const T=await import(W_LIB);
+    T.env.allowLocalModels=false;
+    wPipe=await T.pipeline('automatic-speech-recognition',W_MODEL,{dtype:'q8',device:'wasm',
+      progress_callback:p=>{
+        if(p&&p.status==='progress'&&p.file){files[p.file]=[p.loaded||0,p.total||0];
+          let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}
+          if(onProg&&t)onProg(l/t);}
+      }});
+    dbg('whisper 준비 완료');return wPipe;
+  })().catch(e=>{wLoading=null;dbg('whisper 불러오기 실패 '+(e&&e.message));throw e;});
+  return wLoading;
+}
+function wResample(x,from,to){
+  if(from===to)return x;
+  const r=from/to,n=Math.floor(x.length/r),y=new Float32Array(n);
+  for(let i=0;i<n;i++){const q=i*r,j=Math.floor(q),f=q-j;y[i]=(x[j]||0)*(1-f)+(x[j+1]||0)*f;}
+  return y;
+}
+function wStop(){if(!wRec)return;const w=wRec;wRec=null;try{w.cancel();}catch(e){}}
+// 녹음: 말소리가 들린 뒤 1.5초 조용하면 끝 → cb.end(16kHz Float32Array | null)
+async function wListen(cb){
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ctx=wCtx||(wCtx=new AC());
+  if(ctx.state!=='running'){try{await ctx.resume();}catch(e){}}
+  const src=ctx.createMediaStreamSource(st),proc=ctx.createScriptProcessor(4096,1,1);
+  const chunks=[];let speech=false,lastLoud=0,done=false,pre=[];
+  const w={hasSpeech:()=>speech};
+  function cleanup(){try{proc.onaudioprocess=null;proc.disconnect();src.disconnect();}catch(e){}st.getTracks().forEach(t=>t.stop());}
+  function finish(){
+    if(done)return;done=true;cleanup();if(wRec===w)wRec=null;
+    if(!speech){cb.end(null);return;}
+    let n=0;for(const c of chunks)n+=c.length;
+    const all=new Float32Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length;}
+    cb.end(wResample(all,ctx.sampleRate,16000));
+  }
+  w.finish=finish;
+  w.cancel=()=>{if(done)return;done=true;cleanup();};
+  proc.onaudioprocess=e=>{
+    if(done)return;
+    const d=new Float32Array(e.inputBuffer.getChannelData(0));
+    let sum=0;for(let i=0;i<d.length;i++)sum+=d[i]*d[i];
+    const rms=Math.sqrt(sum/d.length),now=performance.now();
+    if(rms>0.015){if(!speech){speech=true;chunks.push(...pre);cb.speech&&cb.speech();}lastLoud=now;}
+    if(speech){chunks.push(d);if(now-lastLoud>1500)finish();}
+    else{pre.push(d);if(pre.length>3)pre.shift();} // 말 시작 직전 0.25초 정도 보존
+  };
+  src.connect(proc);proc.connect(ctx.destination);
+  wRec=w;return w;
+}
 function dropRec(){ // 이전 인식 인스턴스: 핸들러 해제 후 종료
   if(!rec)return;const r=rec;rec=null;
   r.onstart=r.onresult=r.onerror=r.onaudiostart=r.onspeechstart=null;
@@ -1361,6 +1429,7 @@ function dropRec(){ // 이전 인식 인스턴스: 핸들러 해제 후 종료
 }
 function killRec(){
   if(recWatch){clearInterval(recWatch);recWatch=0;}
+  if(USE_W)wStop();
   if(IOS)releaseMic();
   dropRec();
 }
@@ -1376,6 +1445,36 @@ function startRec(){
   // 내 차례가 계속되는 동안만: 현재 인스턴스 · 같은 응답 회차 · 응답 대기 중(일시정지 아님) · 마이크 사용 가능
   const turnOn=()=>ans===a&&phase==='answer'&&!a.paused&&micOK;
   const alive=r=>rec===r&&turnOn();
+  if(USE_W){ // 아이폰: Whisper 경로
+    (async()=>{
+      if(!wPipe){
+        setMic('idle','🧠 음성 인식 준비 중…');
+        try{await wLoad(p=>{if(turnOn())setMic('idle','🧠 음성 인식 모델 내려받는 중 '+Math.round(p*100)+'% (처음 한 번만)');});}
+        catch(e){micOK=false;setMic('nomic','🚫 음성 인식을 불러오지 못했어요 — 아래 입력창을 사용하세요');return;}
+      }
+      if(!turnOn()||wRec)return;
+      try{
+        await wListen({
+          speech:()=>dbg('w speech'),
+          end:async audio=>{
+            if(ans!==a)return;
+            if(!audio){dbg('w 말소리 없음');return;}
+            a.transcribing=true;setMic('listen','🧠 인식 중…');
+            let text='';const t0=performance.now();
+            try{const out=await wPipe(audio);text=((out&&out.text)||'').trim();}catch(e){dbg('w 인식 오류 '+(e&&e.message));}
+            a.transcribing=false;
+            dbg('w result "'+text+'" '+Math.round(performance.now()-t0)+'ms');
+            if(ans!==a)return;
+            if(text&&!/^[\s.?!,\-]*$/.test(text)&&!/^\[.*\]$|^\(.*\)$/.test(text)){a.interim=text;$('heard').textContent=text;evaluate([text],'voice');}
+            else if(turnOn())startRec();
+          }
+        });
+        dbg('w 녹음 시작');
+        if(turnOn())setMic('listen','🎙️ 듣는 중 — 영어로 말하세요 (말이 끝나면 자동 인식)');else wStop();
+      }catch(e){dbg('w 마이크 오류 '+(e&&e.name));micOK=false;setMic('nomic','🚫 마이크를 쓸 수 없습니다 — 아래 입력창에 영어로 답하세요');}
+    })();
+    return;
+  }
   function giveUp(){
     killRec();
     const msg='마이크가 계속 꺼져요. 아래 입력창을 사용하세요.';
@@ -1557,6 +1656,7 @@ $('micBtn').onclick=()=>{
   if(phase!=='answer')return;
   if(!ans){startAnswer();return;}
   if(ans.paused){resumeAnswer();return;}
+  if(USE_W&&wRec){if(wRec.hasSpeech()){wRec.finish();setMic('listen','🧠 인식 중…');}return;}
   if(rec){try{rec.stop();}catch(e){}setMic('listen','처리 중…');}
   else startRec();
 };
