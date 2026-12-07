@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.2</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.3</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -693,10 +693,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ───────── 설정 ─────────
-const DEF={topic:'daily',count:3,dcount:1,rate:1,limit:10,blind:false};
+const DEF={topic:'daily',count:3,dcount:1,rate:1,limit:10,blind:true,cfgv:2};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('drill_cfg')||'{}'));}catch(e){S={...DEF};}
 const save=()=>{try{localStorage.setItem('drill_cfg',JSON.stringify(S));}catch(e){}};
+if(!(S.cfgv>=2)){S.blind=true;S.cfgv=2;save();} // v0.1.3: 블라인드 모드 기본값 → 기존 사용자도 1회 적용 (이후 끄면 유지)
 
 // ───────── 텍스트 정규화 & 채점 ─────────
 const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
