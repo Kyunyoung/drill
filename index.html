@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.2.0</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.2.1</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -1358,25 +1358,35 @@ function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());m
 // 강제 지정: 주소에 ?whisper (모든 기기에서 Whisper) / ?native (아이폰에서도 기본 인식)
 const IPHONE=/iPhone|iPod/.test(navigator.userAgent);
 const USE_W=/whisper/i.test(location.search+location.hash)||(IPHONE&&!/native/i.test(location.search+location.hash));
-const W_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
-const W_MODEL='onnx-community/whisper-tiny.en';
+// v0.2.1: 아이패드/아이폰 사파리에서 최신 라이브러리(v3)가 WASM 메모리 부족(Out of memory)으로 실패 → 가벼운 v2부터 시도
+const W_TRY=[
+  {lib:'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js',model:'Xenova/whisper-tiny.en',opt:{quantized:true},name:'v2'},
+  {lib:'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js',model:'onnx-community/whisper-tiny.en',opt:{dtype:'q8',device:'wasm'},name:'v3'},
+];
 let wPipe=null,wLoading=null,wRec=null,wCtx=null;
 function wLoad(onProg){
   if(wPipe)return Promise.resolve(wPipe);
   if(wLoading)return wLoading;
-  const files={};
   wLoading=(async()=>{
-    dbg('whisper 불러오는 중');
-    const T=await import(W_LIB);
-    T.env.allowLocalModels=false;
-    wPipe=await T.pipeline('automatic-speech-recognition',W_MODEL,{dtype:'q8',device:'wasm',
-      progress_callback:p=>{
-        if(p&&p.status==='progress'&&p.file){files[p.file]=[p.loaded||0,p.total||0];
-          let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}
-          if(onProg&&t)onProg(l/t);}
-      }});
-    dbg('whisper 준비 완료');return wPipe;
-  })().catch(e=>{wLoading=null;dbg('whisper 불러오기 실패 '+(e&&e.message));throw e;});
+    let last=null;
+    for(const c of W_TRY){
+      const files={};
+      try{
+        dbg('whisper 불러오는 중 ('+c.name+')');
+        const T=await import(c.lib);
+        T.env.allowLocalModels=false;
+        try{const w=T.env.backends.onnx.wasm;w.numThreads=1;w.proxy=false;}catch(e){}
+        wPipe=await T.pipeline('automatic-speech-recognition',c.model,Object.assign({},c.opt,{
+          progress_callback:p=>{
+            if(p&&p.status==='progress'&&p.file){files[p.file]=[p.loaded||0,p.total||0];
+              let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}
+              if(onProg&&t)onProg(l/t);}
+          }}));
+        dbg('whisper 준비 완료 ('+c.name+')');return wPipe;
+      }catch(e){last=e;dbg('whisper '+c.name+' 실패: '+(e&&e.message||e));}
+    }
+    throw last||new Error('whisper load failed');
+  })().catch(e=>{wLoading=null;throw e;});
   return wLoading;
 }
 function wResample(x,from,to){
