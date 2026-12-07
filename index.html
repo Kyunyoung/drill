@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.9</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.10</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -789,7 +789,7 @@ function pickVoices(){
 if(TTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
 function ttsSpeak(text,who,rate){
   return new Promise(res=>{
-    if(!TTS){setTimeout(res,300+text.length*40/rate);return;}
+    if(!TTS||/notts/.test(location.hash)){if(TTS)dbg('tts 생략(notts) '+text.slice(0,30));setTimeout(res,300+text.length*40/rate);return;} // 진단용: #debug-notts 면 음성 출력 없이 진행
     let done=false,tries=0,t=0,st=0,u=null;
     function fin(why){if(done)return;done=true;clearTimeout(t);clearTimeout(st);if(window.__utt===u)window.__utt=null;dbg('tts '+why);res();}
     function go(){
@@ -1124,7 +1124,7 @@ $('blindChk').onchange=e=>{S.blind=e.target.checked;save();};
 $('startBtn').onclick=()=>{
   const dids=pickDialogues(S.topic,S.dcount);
   if(!dids.length)return;
-  if(TTS){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
+  if(TTS&&!/notts/.test(location.hash)){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
     if(speechSynthesis.speaking||speechSynthesis.pending)hush();
     const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
     outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
