@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.5</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.6</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -790,16 +790,28 @@ if(TTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
 function ttsSpeak(text,who,rate){
   return new Promise(res=>{
     if(!TTS){setTimeout(res,300+text.length*40/rate);return;}
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang='en-US';const v=who==='S'?vS:vM;if(v)u.voice=v;
-    u.pitch=who==='S'?1.35:0.6;u.rate=rate;u.volume=1;
-    let done=false;const t=setTimeout(fin,3000+text.length*120/rate);
-    function fin(){if(done)return;done=true;clearTimeout(t);if(window.__utt===u)window.__utt=null;res();}
-    u.onend=fin;u.onerror=fin;
-    window.__utt=u; // iOS: 재생 중 utterance가 GC되면 소리가 끊김 → 참조 유지
-    outMode();
-    try{speechSynthesis.resume();}catch(e){} // iOS: 일시정지 상태로 멈춰 있는 경우 해제
-    speechSynthesis.speak(u);
+    let done=false,tries=0,t=0,st=0,u=null;
+    function fin(why){if(done)return;done=true;clearTimeout(t);clearTimeout(st);if(window.__utt===u)window.__utt=null;dbg('tts '+why);res();}
+    function go(){
+      u=new SpeechSynthesisUtterance(text);
+      u.lang='en-US';const v=who==='S'?vS:vM;if(v)u.voice=v;
+      u.pitch=who==='S'?1.35:0.6;u.rate=rate;u.volume=1;
+      u.onstart=()=>{clearTimeout(st);dbg('tts start');};
+      u.onend=()=>fin('end');u.onerror=e=>fin('error '+(e&&e.error||''));
+      window.__utt=u; // iOS: 재생 중 utterance가 GC되면 소리가 끊김 → 참조 유지
+      outMode();
+      try{speechSynthesis.resume();}catch(e){} // iOS: 일시정지 상태로 멈춰 있는 경우 해제
+      speechSynthesis.speak(u);
+      // iOS: 마이크 사용 직후 speak가 조용히 무시되는 경우 → 1.2초 안에 시작 안 하면 큐를 비우고 1회 재시도
+      if(IOS&&tries===0)st=setTimeout(()=>{
+        if(done)return;tries++;dbg('tts 시작 안 됨 → 재시도');
+        u.onend=u.onerror=u.onstart=null;try{speechSynthesis.cancel();}catch(e){}
+        setTimeout(()=>{if(!done)go();},200);
+      },1200);
+    }
+    const kick=()=>{t=setTimeout(()=>fin('timeout'),4500+text.length*120/rate);go();};
+    if(IOS&&(speechSynthesis.speaking||speechSynthesis.pending)){dbg('tts 대기열 정리');try{speechSynthesis.cancel();}catch(e){}setTimeout(kick,200);}
+    else kick();
   });
 }
 // ───────── 녹음 파일 연동: audio/{audioId}.mp3 가 있으면 파일, 없으면 TTS ─────────
@@ -870,6 +882,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 const DBG=/debug/.test(location.hash);let dbgBox=null;
 function dbg(m){if(!DBG)return;if(!dbgBox){dbgBox=document.createElement('pre');dbgBox.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;margin:0;padding:6px 8px;font:11px/1.35 monospace;background:rgba(0,0,0,.85);color:#9f9;z-index:9999;white-space:pre-wrap';document.body.appendChild(dbgBox);}
   const t=new Date().toTimeString().slice(3,8);dbgBox.textContent+=t+' '+m+'\n';dbgBox.scrollTop=1e9;}
+if(DBG)addEventListener('load',()=>dbg('iOS='+IOS+' audioSession='+(navigator.audioSession?navigator.audioSession.type:'없음')+' | '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90)));
 let micOK=!!SR;
 let rec=null,ans=null; // ans: 현재 응답 대기 상태
 
