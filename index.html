@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.10</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.11</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -789,7 +789,7 @@ function pickVoices(){
 if(TTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
 function ttsSpeak(text,who,rate){
   return new Promise(res=>{
-    if(!TTS||/notts/.test(location.hash)){if(TTS)dbg('tts 생략(notts) '+text.slice(0,30));setTimeout(res,300+text.length*40/rate);return;} // 진단용: #debug-notts 면 음성 출력 없이 진행
+    if(!TTS||NOTTS()){if(TTS)dbg('tts 생략(notts) '+text.slice(0,30));setTimeout(res,300+text.length*40/rate);return;} // 진단용: #debug-notts 면 음성 출력 없이 진행
     let done=false,tries=0,t=0,st=0,u=null;
     function fin(why){if(done)return;done=true;clearTimeout(t);clearTimeout(st);if(window.__utt===u)window.__utt=null;dbg('tts '+why);res();}
     function go(){
@@ -879,10 +879,11 @@ function hush(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // 디버그: 주소 끝에 #debug 를 붙이면 화면 하단에 음성 인식 이벤트 로그 표시
-const DBG=/debug/.test(location.hash);let dbgBox=null;
+const DBG=/debug/.test(location.hash+location.search);let dbgBox=null;
+function NOTTS(){return /notts/i.test(location.hash+location.search);}
 function dbg(m){if(!DBG)return;if(!dbgBox){dbgBox=document.createElement('pre');dbgBox.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;margin:0;padding:6px 8px;font:11px/1.35 monospace;background:rgba(0,0,0,.85);color:#9f9;z-index:9999;white-space:pre-wrap';document.body.appendChild(dbgBox);}
   const t=new Date().toTimeString().slice(3,8);dbgBox.textContent+=t+' '+m+'\n';dbgBox.scrollTop=1e9;}
-if(DBG)addEventListener('load',()=>dbg('iOS='+IOS+' audioSession='+(navigator.audioSession?navigator.audioSession.type:'없음')+' | '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90)));
+if(DBG)addEventListener('load',()=>dbg('주소='+location.hash+location.search+' 음성='+(NOTTS()?'끔':'켬')+' | iOS='+IOS+' audioSession='+(navigator.audioSession?navigator.audioSession.type:'없음')+' | '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90)));
 let micOK=!!SR;
 let rec=null,ans=null; // ans: 현재 응답 대기 상태
 
@@ -1124,7 +1125,7 @@ $('blindChk').onchange=e=>{S.blind=e.target.checked;save();};
 $('startBtn').onclick=()=>{
   const dids=pickDialogues(S.topic,S.dcount);
   if(!dids.length)return;
-  if(TTS&&!/notts/.test(location.hash)){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
+  if(TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
     if(speechSynthesis.speaking||speechSynthesis.pending)hush();
     const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
     outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
