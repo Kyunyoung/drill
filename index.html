@@ -15,6 +15,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 h1{font-size:1.35rem;margin:6px 0 2px}
 h2{font-size:1rem;margin:0 0 10px}
 .sub{color:var(--mute);font-size:.88rem;margin:0 0 14px}
+.ver{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 7px;font-size:.68rem;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;letter-spacing:.02em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1 1 0;min-width:64px}
@@ -144,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴</h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
