@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.2.1</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.2.2</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -774,7 +774,8 @@ const TTS='speechSynthesis' in window;
 function audioMode(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t;}catch(e){}}
 // v0.1.5: iOS에선 출력↔입력 모드를 오가면 한쪽이 죽음 → 훈련 중엔 '재생+녹음' 한 가지 모드로 고정
 const fixedMode=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const outMode=()=>audioMode(fixedMode()?'play-and-record':'playback');
+// v0.2.2: Whisper 경로(녹음 방식)에선 출력할 땐 playback, 녹음할 때만 play-and-record
+const outMode=()=>audioMode(fixedMode()&&!(typeof USE_W!=='undefined'&&USE_W)?'play-and-record':'playback');
 let vS=null,vM=null;
 const FEMALE=/samantha|zira|jenny|aria|karen|victoria|susan|allison|ava|serena|female|google us english|moira|tessa|fiona|libby|sonia|emma|michelle|joanna|salli|kendra/i;
 const MALE=/daniel|alex\b|david|guy|fred|mark|\bmale\b|ryan|tom\b|aaron|james|christopher|eric|rishi|oliver|matthew|joey|justin/i;
@@ -1123,7 +1124,7 @@ $('blindChk').onchange=e=>{S.blind=e.target.checked;save();};
 })();
 
 $('startBtn').onclick=()=>{
-  if(USE_W){try{if(!wCtx){wCtx=new (window.AudioContext||window.webkitAudioContext)();}wCtx.resume();}catch(e){}wLoad().catch(()=>{});} // 탭 안에서 오디오 잠금 해제 + 모델 미리 받기
+  if(USE_W){try{if(!wCtx){wCtx=new (window.AudioContext||window.webkitAudioContext)();}wCtx.resume().then(()=>setTimeout(()=>{try{if(!wRec)wCtx.suspend();}catch(e){}},300));}catch(e){}wLoad().catch(()=>{});} // 탭 안에서 오디오 잠금 해제 + 모델 미리 받기
   const dids=pickDialogues(S.topic,S.dcount);
   if(!dids.length)return;
   if(TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
@@ -1398,14 +1399,17 @@ function wResample(x,from,to){
 function wStop(){if(!wRec)return;const w=wRec;wRec=null;try{w.cancel();}catch(e){}}
 // 녹음: 말소리가 들린 뒤 1.5초 조용하면 끝 → cb.end(16kHz Float32Array | null)
 async function wListen(cb){
+  audioMode('play-and-record');
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
   const AC=window.AudioContext||window.webkitAudioContext;
   const ctx=wCtx||(wCtx=new AC());
   if(ctx.state!=='running'){try{await ctx.resume();}catch(e){}}
+  dbg('w ctx '+ctx.state+' '+ctx.sampleRate+'Hz');
   const src=ctx.createMediaStreamSource(st),proc=ctx.createScriptProcessor(4096,1,1);
   const chunks=[];let speech=false,lastLoud=0,done=false,pre=[];
   const w={hasSpeech:()=>speech};
-  function cleanup(){try{proc.onaudioprocess=null;proc.disconnect();src.disconnect();}catch(e){}st.getTracks().forEach(t=>t.stop());}
+  function cleanup(){try{proc.onaudioprocess=null;proc.disconnect();src.disconnect();}catch(e){}st.getTracks().forEach(t=>t.stop());
+    try{ctx.suspend();}catch(e){} audioMode('playback'); dbg('w 녹음 종료 → 출력 모드'); } // 녹음이 끝나면 오디오를 출력 모드로 되돌려 교관 음성이 나오게
   function finish(){
     if(done)return;done=true;cleanup();if(wRec===w)wRec=null;
     if(!speech){cb.end(null);return;}
