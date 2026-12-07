@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.7</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.8</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -1326,6 +1326,8 @@ function resumeAnswer(){
   if(micOK)startRec();else setMic('nomic');
 }
 let recWatch=0; // 마이크 감시 interval
+let iosRec=null,iosRecRunning=false; // iOS: 인식 객체를 새로 만들면 두 번째부터 결과가 안 나옴 → 하나를 재사용
+function getIosRec(){if(!iosRec){iosRec=new SR();iosRec.addEventListener('end',()=>{iosRecRunning=false;recBusyUntil=0;});}return iosRec;}
 let recBusyUntil=0; // iOS: 이전 인식이 완전히 끝나기 전에 새로 열면 소리는 받는데 결과가 안 나오다 audio-capture 오류가 남
 function dropRec(){ // 이전 인식 인스턴스: 핸들러 해제 후 종료
   if(!rec)return;const r=rec;rec=null;
@@ -1348,7 +1350,7 @@ function stopAnswer(){
 function startRec(){
   if(!ans||!micOK)return;
   killRec();
-  const a=ans;let fails=0,state='connecting',since=Date.now();
+  const a=ans;let fails=0,state='connecting',since=Date.now(),waitSince=0;
   const setState=(st,msg)=>{state=st;since=Date.now();setMic(st==='listening'?'listen':'idle',msg);};
   // 내 차례가 계속되는 동안만: 현재 인스턴스 · 같은 응답 회차 · 응답 대기 중(일시정지 아님) · 마이크 사용 가능
   const turnOn=()=>ans===a&&phase==='answer'&&!a.paused&&micOK;
@@ -1360,11 +1362,13 @@ function startRec(){
   }
   function open(){
     dropRec();
-    if(IOS&&Date.now()<recBusyUntil){ // 이전 인식 종료 대기
-      const w=recBusyUntil-Date.now();dbg('이전 인식 종료 대기 '+w+'ms');
-      setTimeout(()=>{if(turnOn()&&!rec)open();},w+50);return;
+    if(IOS&&(iosRecRunning||Date.now()<recBusyUntil)){ // 이전 인식이 완전히 끝날 때까지 대기 (최대 3초)
+      if(!waitSince)waitSince=Date.now();
+      if(Date.now()-waitSince>3000){dbg('이전 인식 강제 종료');try{iosRec&&iosRec.abort();}catch(e){}iosRec=null;iosRecRunning=false;recBusyUntil=0;}
+      else{dbg('이전 인식 종료 대기');setTimeout(()=>{if(turnOn()&&!rec)open();},200);return;}
     }
-    let r;try{r=new SR();}catch(e){micOK=false;killRec();setMic('nomic');return;}
+    waitSince=0;
+    let r;try{r=IOS?getIosRec():new SR();}catch(e){micOK=false;killRec();setMic('nomic');return;}
     rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=IOS; // iOS: continuous=false면 결과 없이 바로 끝나는 경우가 많음
     r.onstart=()=>{dbg('start');if(rec===r)setState('listening','🎙️ 듣는 중 — 영어로 말하세요');};
     r.onaudiostart=()=>dbg('audiostart');r.onspeechstart=()=>dbg('speechstart');
@@ -1406,8 +1410,9 @@ function startRec(){
     };
     setState('connecting','마이크 켜는 중…');
     audioMode('play-and-record');
-    try{r.start();}
+    try{if(IOS)iosRecRunning=true;r.start();dbg('rec.start '+(IOS?'(재사용)':''));}
     catch(e){
+      if(IOS)iosRecRunning=false;dbg('start 실패 '+(e&&e.name||''));
       setState('startfail','마이크 시작 실패 — 재시도 중…');
       setTimeout(()=>{
         if(!alive(r))return;
