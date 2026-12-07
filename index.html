@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>패턴 드릴 · 영어 말하기 훈련</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--fg:#16181d;--mute:#5f6670;--line:#dfe2dc;--acc:#3d6b2f;--acc-fg:#fff;--acc2:#e6efe1;--sarah:#7a3fb0;--miller:#8a5a14;--ok:#1d7a3e;--okbg:#e3f4e8;--bad:#c0392b;--badbg:#fbe9e7;--warn:#b7791f;--shadow:0 1px 2px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#111311;--card:#1b1e1b;--fg:#e8eae6;--mute:#9ba297;--line:#2d322c;--acc:#86c06f;--acc-fg:#10200a;--acc2:#1f2b1b;--sarah:#c9a2f2;--miller:#e5b56c;--ok:#62d290;--okbg:#14301f;--bad:#ff8072;--badbg:#3a1a17;--warn:#f0b54a;--shadow:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}
+h2{font-size:1rem;margin:0 0 10px}
+.sub{color:var(--mute);font-size:.88rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-width:64px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.98)}
+button.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);font-weight:600}
+button.primary{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);font-weight:700;width:100%;font-size:1.05rem;min-height:52px}
+button.ghost{background:transparent}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+label.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+.lbl{font-size:.85rem;color:var(--mute);margin:12px 0 6px;font-weight:600}
+.lbl:first-child{margin-top:0}
+.switch{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+.switch:checked{background:var(--acc)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch:checked::after{left:21px}
+.note{font-size:.82rem;color:var(--mute)}
+.warnbox{font-size:.85rem;color:var(--warn);border:1px dashed var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:12px}
+.hist{font-size:.85rem;color:var(--mute);margin:0;padding-left:18px}
+.hidden{display:none!important}
+/* drill */
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.top .meta{flex:1;font-size:.85rem;color:var(--mute);line-height:1.3}
+.wake{font-size:.68rem;color:var(--mute);white-space:nowrap;opacity:.8}
+.top .meta b{color:var(--fg)}
+.top button{min-height:38px;padding:6px 10px;font-size:.85rem}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.steps{display:flex;gap:4px;margin-bottom:10px}
+.steps span{flex:1;text-align:center;font-size:.78rem;padding:5px 0;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.steps span.cur{background:var(--acc);border-color:var(--acc);color:var(--acc-fg);font-weight:700}
+.steps span.done{color:var(--acc);border-color:var(--acc)}
+.task{font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pill{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--acc2);color:var(--acc);white-space:nowrap}
+.model{font-size:clamp(1rem,4.6vw,1.15rem);line-height:1.4;padding:8px 12px;border-radius:10px;background:var(--bg);height:74px;overflow:hidden;display:flex;align-items:center}
+.model.long{font-size:clamp(.88rem,3.9vw,1rem)}
+.model.xlong{font-size:clamp(.8rem,3.4vw,.92rem)}
+.lock{color:var(--mute);font-size:.95rem}
+#card{height:300px;min-height:300px;max-height:300px;overflow:hidden;display:flex;flex-direction:column}
+#card .task,#card #taskBody,#card .blhint{flex:none}
+body.blind #card{cursor:pointer}
+.model mark{background:none;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cue{display:inline-block;font-size:1.1rem;font-weight:700;padding:2px 10px;border-radius:8px;background:var(--acc2);color:var(--acc)}
+.chat{display:flex;flex-direction:column;gap:6px;margin-top:10px;flex:1;min-height:0;overflow:auto}
+.line{font-size:.95rem;padding:6px 10px;border-radius:10px;background:var(--bg);border-left:3px solid var(--line)}
+.line.s{border-left-color:var(--sarah)}
+.line.m{border-left-color:var(--miller)}
+.line .who{display:block;font-size:.72rem;font-weight:700}
+.line.s .who{color:var(--sarah)}
+.line.m .who{color:var(--miller)}
+.line.speaking .who::after{content:" 🔊"}
+.blhint{font-size:.75rem;color:var(--mute);margin-top:6px}
+.tbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0 4px}
+.tbar i{display:block;height:100%;width:100%;background:var(--acc)}
+.tbar.low i{background:var(--bad)}
+.tbar.off{opacity:.3}
+.tinfo{font-size:.78rem;color:var(--mute);display:flex;justify-content:space-between}
+.mic{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.mic button{width:84px;height:84px;border-radius:50%;font-size:2rem;padding:0;border-width:2px}
+.mic button.listen{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.5)}100%{box-shadow:0 0 0 18px rgba(192,57,43,0)}}
+.mic .st{font-size:.85rem;color:var(--mute);text-align:center}
+.heard{height:3em;overflow:hidden;font-size:1rem;line-height:1.5;text-align:center;color:var(--fg);word-break:break-word}
+.heard:empty::before{content:"\00a0"}
+.fb{border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.92rem}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb .t{font-weight:700}
+.fb .d{color:var(--fg);margin-top:4px}
+.fb .d .miss{color:var(--bad);text-decoration:underline wavy;text-underline-offset:3px}
+.fb .d .extra{color:var(--bad);text-decoration:line-through}
+.fb .d .hit{color:var(--ok)}
+.ansbox{cursor:pointer;margin-top:8px;font-size:1.05rem;padding:8px 12px;border-radius:10px;border:1px dashed var(--acc)}
+.ansbox small{display:block;color:var(--mute);font-size:.75rem}
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ctrls button{font-size:.88rem;padding:8px 4px}
+.typer{display:flex;gap:8px;margin-top:10px}
+.typer input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:0}
+.typer button{flex:none}
+/* report */
+.big{font-size:3rem;font-weight:800;line-height:1;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px 2px;font-size:.75rem;color:var(--mute)}
+.stats b{display:block;font-size:1.2rem;color:var(--fg)}
+.bars .b{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:6px 0}
+.bars .b span:first-child{width:4.5em;color:var(--mute)}
+.bars .b .tr{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bars .b .tr i{display:block;height:100%;background:var(--acc)}
+.bars .b span:last-child{width:5.5em;text-align:right}
+.rp{border-top:1px solid var(--line);padding:8px 0;font-size:.88rem}
+.rp:first-of-type{border-top:0}
+.rp .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rp .e{font-weight:600}
+.rp .s{color:var(--mute)}
+.badge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.first{background:var(--okbg);color:var(--ok)}
+.badge.retry{background:var(--acc2);color:var(--warn)}
+.badge.fail,.badge.skip{background:var(--badbg);color:var(--bad)}
+.pt{font-weight:700;margin:14px 0 2px;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.tiles div{background:var(--bg);border-radius:10px;padding:10px 4px;font-size:.75rem;color:var(--mute)}
+.tiles b{display:block;font-size:1.5rem;color:var(--fg);line-height:1.2}
+.chart{position:relative;height:140px;display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid var(--line);margin:18px 0 0 30px}
+.chart .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}
+.chart .gl span{position:absolute;left:-30px;top:-.6em;font-size:.65rem;color:var(--mute);width:26px;text-align:right}
+.chart .col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;z-index:1}
+.chart .col i{display:block;width:62%;max-width:30px;background:var(--acc);border-radius:4px 4px 0 0}
+.chart .col.none i{height:2px!important;background:var(--line);border-radius:1px}
+.chart .col.sel i{outline:2px solid var(--fg);outline-offset:2px}
+.xl{display:flex;gap:2px;margin-left:30px}
+.xl span{flex:1;text-align:center;font-size:.68rem;color:var(--mute);line-height:1.3;padding-top:4px}
+.cap{font-size:.85rem;min-height:1.4em;margin-top:8px}
+.weak{border-top:1px solid var(--line);padding:8px 0;font-size:.9rem}
+.weak:first-child{border-top:0}
+.weak .s{color:var(--mute);font-size:.78rem}
+details.tbl{margin-top:8px;font-size:.82rem}
+details.tbl table{width:100%;border-collapse:collapse;margin-top:6px}
+details.tbl td,details.tbl th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left}
+.msg{font-size:.85rem;color:var(--acc);min-height:1.3em;text-align:center}
+textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="home">
+  <h1>🎖️ 패턴 드릴</h1>
+  <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
+  <div id="envWarn" class="warnbox hidden"></div>
+  <div class="card">
+    <div class="lbl">주제</div>
+    <div class="seg" id="topicSeg"></div>
+    <div class="lbl">세션당 대화문 수</div>
+    <div class="seg" id="countSeg"></div>
+    <p class="note" id="topicProg" style="margin:8px 0 0"></p>
+  </div>
+  <div class="card">
+    <div class="lbl">음성 속도</div>
+    <div class="seg" id="rateSeg"></div>
+    <div class="lbl">응답 제한 시간</div>
+    <div class="seg" id="limitSeg"></div>
+    <label class="opt" style="margin-top:10px"><span>블라인드 모드<br><span class="note">문장을 감추고 귀로만 훈련 (카드를 탭하면 보기)</span></span><input type="checkbox" class="switch" id="blindChk"></label>
+  </div>
+  <button class="primary" id="startBtn">훈련 시작</button>
+  <button id="statsBtn" style="width:100%;margin-top:8px">📈 내 기록</button>
+  <p class="note" id="estimate" style="text-align:center"></p>
+  <div class="card" id="histCard" style="margin-top:12px">
+    <h2>최근 기록</h2>
+    <ol class="hist" id="hist"></ol>
+  </div>
+  <div class="card note">
+    <b>진행 방식</b> — 대화문마다 ① 듣기(대화 전체, 문장 숨김) → ② 따라하기(줄마다 2회, 두 번째는 더 빠르게) → ③ 암기(Sarah 역 → Miller 역 → 대본 없이 전체) → ④ 드릴(반복·대체 3개·변형 2개) → ⑤ 응용(새 큐로 줄 바꾸기) → ⑥ 대화(자유 질문 2개).<br>
+    단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.
+  </div>
+</section>
+
+<!-- DRILL -->
+<section id="drill" class="hidden">
+  <div class="top">
+    <div class="meta" id="meta"></div>
+    <span class="wake hidden" id="wakeTag">화면 유지 중</span>
+    <button id="blindBtn" title="블라인드 모드">👁</button>
+    <button id="quitBtn">종료</button>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="steps" id="steps"></div>
+  <div class="card" id="card">
+    <div class="task"><span id="taskTxt"></span><span class="pill" id="tryPill"></span></div>
+    <div id="taskBody"></div>
+    <div class="chat" id="chat"></div>
+    <div class="blhint" id="blHint">블라인드 모드: 카드를 탭하면 문장이 보이고, 다시 탭하면 숨겨집니다.</div>
+  </div>
+  <div class="card">
+    <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <div class="tinfo"><span id="tleft"></span><span id="tnote"></span></div>
+    <div class="mic">
+      <button id="micBtn" aria-label="마이크">🎙</button>
+      <div class="st" id="micSt"></div>
+    </div>
+    <div class="heard" id="heard"></div>
+    <div class="ctrls">
+      <button id="replayBtn">🔁 다시 듣기</button>
+      <button id="micResetBtn">🎙️ 마이크 다시 켜기</button>
+      <button id="reansBtn">🎙 다시 답하기</button>
+      <button id="skipBtn">⏭ 건너뛰기</button>
+    </div>
+    <form class="typer" id="typer" autocomplete="off">
+      <input id="typeIn" type="text" inputmode="text" autocapitalize="sentences" spellcheck="false" placeholder="마이크 대신 영어로 입력">
+      <button type="submit">제출</button>
+    </form>
+    <div id="fb"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" class="hidden">
+  <div class="top"><h1 style="flex:1;margin:0">📈 내 기록</h1><button id="statsBack">← 설정</button></div>
+  <div class="card"><div class="tiles" id="stTiles"></div></div>
+  <div class="card">
+    <h2>최근 7일 첫 시도 정확도</h2>
+    <div class="chart" id="stChart" role="img"></div>
+    <div class="xl" id="stXl"></div>
+    <div class="cap" id="stCap"></div>
+    <details class="tbl"><summary>표로 보기</summary><table id="stTbl"></table></details>
+  </div>
+  <div class="card">
+    <h2>최근 7일 대화 암기율 <span class="note" id="stRecallAvg"></span></h2>
+    <div class="chart" id="rcChart" role="img"></div>
+    <div class="xl" id="rcXl"></div>
+    <div class="cap" id="rcCap"></div>
+    <details class="tbl"><summary>표로 보기</summary><table id="rcTbl"></table></details>
+  </div>
+  <div class="card"><h2>주제별 마스터 비율 <span class="note">(대화문 box 4~5)</span></h2><div class="bars" id="stMaster"></div></div>
+  <div class="card"><h2>가장 약한 대화문 3개</h2><div id="stWeakDlg"></div></div>
+  <div class="card"><h2>📒 단어장</h2><div id="stVocab"></div></div>
+  <div class="card" id="stWeakCard"><h2>가장 약한 패턴 5개 <span class="note">(이전 패턴 과정)</span></h2><div id="stWeak"></div></div>
+  <div class="row">
+    <button id="exportBtn">기록 내보내기 (JSON 복사)</button>
+    <button id="resetBtn">기록 초기화</button>
+  </div>
+  <div class="msg" id="stMsg"></div>
+  <div id="stDump"></div>
+</section>
+
+<!-- REPORT -->
+<section id="report" class="hidden">
+  <h1>📋 훈련 리포트</h1>
+  <p class="sub" id="repSub"></p>
+  <div class="card" style="text-align:center">
+    <div class="note">첫 시도 정확도</div>
+    <div class="big" id="repAcc"></div>
+    <div class="stats" id="repStats"></div>
+  </div>
+  <div class="card"><h2>단계별 첫 시도 정확도</h2><div class="bars" id="repBars"></div></div>
+  <div class="card" id="repRecall"></div>
+  <div class="card" id="repWords"></div>
+  <div class="card" id="repPat"></div>
+  <div class="row" style="margin-bottom:12px">
+    <button id="retryWrongBtn">틀린 문항 다시</button>
+    <button class="primary" id="homeBtn" style="font-size:1rem">처음으로</button>
+  </div>
+  <div class="card"><h2>문항별 기록</h2><div id="repList"></div></div>
+</section>
+
+</div>
+<script>
+'use strict';
+// ───────── 패턴 데이터 ─────────
+const DATA = {
+  daily:{name:"일상",p:[
+    {id:"daily-01",m:"I usually have coffee in the morning.",slot:"coffee",o:["tea","toast","a banana"],t:[["Ask me.","Do you usually have coffee in the morning?"],["Make it negative.","I don't usually have coffee in the morning."]],q:"What do you usually have in the morning?"},
+    {id:"daily-02",m:"I'm going to the gym after work.",slot:"the gym",o:["the supermarket","the library","my friend's house"],t:[["Ask me.","Are you going to the gym after work?"],["Make it negative.","I'm not going to the gym after work."]],q:"Where are you going after work today?"},
+    {id:"daily-03",m:"Could you turn down the music?",slot:"turn down the music",o:["open the window","close the door","pass me the salt"],t:[["Use 'would you mind'.","Would you mind turning down the music?"],["Make it a command.","Turn down the music, please."]],q:"What do you ask your family or roommates to do at home?"},
+    {id:"daily-04",m:"I have lived here for three years.",slot:"three years",o:["two months","a long time","five years"],t:[["Ask me.","Have you lived here for three years?"],["Make it negative.","I haven't lived here for three years."]],q:"How long have you lived in your current home?"},
+    {id:"daily-05",m:"I need to clean my room this weekend.",slot:"clean my room",o:["do the laundry","buy groceries","call my parents"],t:[["Ask me.","Do you need to clean your room this weekend?"],["Make it negative.","I don't need to clean my room this weekend."]],q:"What do you need to do this weekend?"},
+    {id:"daily-06",m:"I feel like eating pizza tonight.",slot:"eating pizza",o:["watching a movie","staying home","going for a walk"],t:[["Ask me.","Do you feel like eating pizza tonight?"],["Make it negative.","I don't feel like eating pizza tonight."]],q:"What do you feel like doing tonight?"},
+    {id:"daily-07",m:"My brother is good at cooking.",slot:"cooking",o:["drawing","playing the guitar","fixing things"],t:[["Ask me.","Is your brother good at cooking?"],["Make it negative.","My brother isn't good at cooking."]],q:"What are you good at?"},
+    {id:"daily-08",m:"I used to play soccer when I was a kid.",slot:"play soccer",o:["live in the countryside","read comic books","take piano lessons"],t:[["Ask me.","Did you use to play soccer when you were a kid?"],["Make it negative.","I didn't use to play soccer when I was a kid."]],q:"What did you use to do when you were a kid?"},
+    {id:"daily-09",m:"I'm thinking of learning to swim.",slot:"learning to swim",o:["taking a cooking class","moving to a new apartment","getting a dog"],t:[["Ask me.","Are you thinking of learning to swim?"],["Make it negative.","I'm not thinking of learning to swim."]],q:"What are you thinking of doing this year?"},
+    {id:"daily-10",m:"It takes me twenty minutes to get to work.",slot:"twenty minutes",o:["an hour","half an hour","about ten minutes"],t:[["Ask me.","Does it take you twenty minutes to get to work?"],["Make it negative.","It doesn't take me twenty minutes to get to work."]],q:"How long does it take you to get to work or school?"},
+    {id:"daily-11",m:"I'd rather stay home than go out tonight.",slot:"stay home",o:["cook dinner","read a book","watch TV"],t:[["Ask me.","Would you rather stay home than go out tonight?"],["Make it negative.","I'd rather not go out tonight."]],q:"Would you rather stay home or go out on Friday nights?"},
+    {id:"daily-12",m:"I've already finished my homework.",slot:"finished my homework",o:["eaten lunch","done the dishes","paid the bills"],t:[["Ask me.","Have you finished your homework yet?"],["Make it negative.","I haven't finished my homework yet."]],q:"What have you already done today?"},
+    {id:"daily-13",m:"My sister lives near the station.",slot:"near the station",o:["in Busan","next to a park","on the third floor"],t:[["Ask me.","Does your sister live near the station?"],["Make it negative.","My sister doesn't live near the station."]],q:"Where do your family members live?"},
+    {id:"daily-14",m:"I'm trying to eat more vegetables.",slot:"eat more vegetables",o:["sleep earlier","drink more water","spend less money"],t:[["Ask me.","Are you trying to eat more vegetables?"],["Make it past.","I tried to eat more vegetables."]],q:"What healthy habit are you trying to build?"},
+    {id:"daily-15",m:"I forgot to bring my umbrella.",slot:"bring my umbrella",o:["lock the door","charge my phone","call my mom"],t:[["Ask me.","Did you forget to bring your umbrella?"],["Make it negative.","I didn't forget to bring my umbrella."]],q:"What did you forget to do recently?"},
+    {id:"daily-16",m:"We should go hiking this Saturday.",slot:"go hiking",o:["have a picnic","see a movie","visit our grandparents"],t:[["Ask me.","Should we go hiking this Saturday?"],["Use 'let's'.","Let's go hiking this Saturday."]],q:"What should we do together this weekend?"},
+    {id:"daily-17",m:"I'm not used to getting up early.",slot:"getting up early",o:["spicy food","cold weather","driving at night"],t:[["Ask me.","Are you used to getting up early?"],["Make it positive.","I'm used to getting up early."]],q:"What are you not used to yet?"},
+    {id:"daily-18",m:"We're running out of milk.",slot:"milk",o:["coffee","toilet paper","rice"],t:[["Ask me.","Are we running out of milk?"],["Make it negative.","We aren't running out of milk."]],q:"What do you need to buy soon?"},
+    {id:"daily-19",m:"If it rains tomorrow, I'll stay home.",slot:"stay home",o:["take a taxi","watch movies","cancel the picnic"],t:[["Ask me.","If it rains tomorrow, will you stay home?"],["Make it negative.","If it rains tomorrow, I won't stay home."]],q:"What will you do if it rains this weekend?"},
+    {id:"daily-20",m:"I've been waiting here for ten minutes.",slot:"ten minutes",o:["half an hour","a long time","twenty minutes"],t:[["Ask me.","Have you been waiting here for ten minutes?"],["Make it negative.","I haven't been waiting here for ten minutes."]],q:"How long have you been studying English?"}
+  ]},
+  business:{name:"비즈니스",p:[
+    {id:"business-01",m:"I'd like to schedule a meeting for Monday.",slot:"Monday",o:["Tuesday afternoon","next week","tomorrow morning"],t:[["Ask me.","Would you like to schedule a meeting for Monday?"],["Use 'can we'.","Can we schedule a meeting for Monday?"]],q:"When are you usually free for a meeting?"},
+    {id:"business-02",m:"I will send you the report by Friday.",slot:"the report",o:["the invoice","the contract","the latest figures"],t:[["Ask me.","Will you send me the report by Friday?"],["Make it negative.","I won't send you the report by Friday."]],q:"What do you have to finish by the end of this week?"},
+    {id:"business-03",m:"We need to cut costs this quarter.",slot:"cut costs",o:["hire more staff","increase sales","launch the new product"],t:[["Ask me.","Do we need to cut costs this quarter?"],["Make it negative.","We don't need to cut costs this quarter."]],q:"What does your team need to do this quarter?"},
+    {id:"business-04",m:"I'm in charge of the marketing team.",slot:"the marketing team",o:["customer support","the new project","our budget"],t:[["Ask me.","Are you in charge of the marketing team?"],["Make it negative.","I'm not in charge of the marketing team."]],q:"What are you in charge of at work or school?"},
+    {id:"business-05",m:"Let me check my schedule and get back to you.",slot:"check my schedule",o:["talk to my manager","look into it","review the numbers"],t:[["Ask me.","Can you check your schedule and get back to me?"],["Make it past.","I checked my schedule and got back to you."]],q:"What do you say when you can't answer a question right away?"},
+    {id:"business-06",m:"Our sales have increased by ten percent.",slot:"increased",o:["dropped","grown","fallen"],t:[["Ask me.","Have our sales increased by ten percent?"],["Make it negative.","Our sales haven't increased by ten percent."]],q:"How has your company or team changed this year?"},
+    {id:"business-07",m:"I'm calling about the job opening.",slot:"the job opening",o:["your invoice","the delivery","tomorrow's meeting"],t:[["Ask me.","Are you calling about the job opening?"],["Make it negative.","I'm not calling about the job opening."]],q:"Why are you calling our office today?"},
+    {id:"business-08",m:"Could we push the deadline to next week?",slot:"next week",o:["Thursday","the end of the month","next Monday"],t:[["Make it a statement.","We could push the deadline to next week."],["Make it negative.","We couldn't push the deadline to next week."]],q:"Why do you need more time for your project?"},
+    {id:"business-09",m:"Could you send me the file by email?",slot:"the file",o:["the agenda","the price list","your resume"],t:[["Make it polite.","Would you mind sending me the file by email?"],["Use 'I'll'.","I'll send you the file by email."]],q:"How do you usually share documents at work?"},
+    {id:"business-10",m:"I'm afraid I can't make it to the meeting.",slot:"the meeting",o:["the dinner","the training session","the conference call"],t:[["Make it positive.","I can make it to the meeting."],["Ask me.","Can you make it to the meeting?"]],q:"How do you politely say no to an invitation?"},
+    {id:"business-11",m:"Our team is working on a new website.",slot:"a new website",o:["a mobile app","the annual report","a marketing plan"],t:[["Ask me.","Is your team working on a new website?"],["Make it negative.","Our team isn't working on a new website."]],q:"What is your team working on these days?"},
+    {id:"business-12",m:"Let's go over the budget before the meeting.",slot:"the budget",o:["the slides","the contract","the main points"],t:[["Use 'should we'.","Should we go over the budget before the meeting?"],["Make it negative.","Let's not go over the budget before the meeting."]],q:"What do you prepare before an important meeting?"},
+    {id:"business-13",m:"I have a lot of experience in sales.",slot:"sales",o:["customer service","project management","accounting"],t:[["Ask me.","Do you have a lot of experience in sales?"],["Make it negative.","I don't have a lot of experience in sales."]],q:"What experience do you have that is useful for your job?"},
+    {id:"business-14",m:"The meeting has been moved to three o'clock.",slot:"three o'clock",o:["tomorrow","Room B","next Tuesday"],t:[["Ask me.","Has the meeting been moved to three o'clock?"],["Make it negative.","The meeting hasn't been moved to three o'clock."]],q:"How do you tell your team that a schedule has changed?"},
+    {id:"business-15",m:"Can I speak to the person in charge?",slot:"the person in charge",o:["your manager","someone in accounting","the head of sales"],t:[["Make it polite.","Could I speak to the person in charge, please?"],["Use 'I'd like to'.","I'd like to speak to the person in charge."]],q:"What do you say when you call a company about a problem?"},
+    {id:"business-16",m:"We're behind schedule because of the delay.",slot:"the delay",o:["the bad weather","a staff shortage","technical problems"],t:[["Ask me.","Are we behind schedule because of the delay?"],["Make it past.","We were behind schedule because of the delay."]],q:"What problems can cause a project to fall behind schedule?"},
+    {id:"business-17",m:"I'll ask my manager and let you know.",slot:"my manager",o:["the team","our lawyer","the finance department"],t:[["Ask me.","Will you ask your manager and let me know?"],["Make it past.","I asked my manager and let you know."]],q:"Who do you ask when you need help at work?"},
+    {id:"business-18",m:"Thank you for your quick reply.",slot:"your quick reply",o:["your patience","the update","your feedback"],t:[["Use 'I appreciate'.","I appreciate your quick reply."],["Make it polite.","Thank you very much for your quick reply."]],q:"How do you thank a coworker for their help?"},
+    {id:"business-19",m:"Our office is closed on public holidays.",slot:"on public holidays",o:["on weekends","until Monday","for the summer break"],t:[["Ask me.","Is your office closed on public holidays?"],["Make it negative.","Our office isn't closed on public holidays."]],q:"What are your working hours?"},
+    {id:"business-20",m:"It would be great if we could finish this today.",slot:"finish this today",o:["meet in person","start earlier","get more support"],t:[["Ask me.","Could we finish this today?"],["Use 'I hope'.","I hope we can finish this today."]],q:"What would make your work easier?"}
+  ]},
+  travel:{name:"여행",p:[
+    {id:"travel-01",m:"Where is the nearest subway station?",slot:"subway station",o:["bus stop","pharmacy","restroom"],t:[["Make it polite.","Could you tell me where the nearest subway station is?"],["Use 'I'm looking for'.","I'm looking for the nearest subway station."]],q:"How do you usually find your way in a new city?"},
+    {id:"travel-02",m:"I'd like to check in, please.",slot:"check in",o:["check out","change my room","extend my stay"],t:[["Ask me.","Would you like to check in?"],["Use 'can I'.","Can I check in, please?"]],q:"What do you say when you arrive at a hotel?"},
+    {id:"travel-03",m:"How much is a ticket to Boston?",slot:"Boston",o:["the airport","downtown","New York"],t:[["Make it plural.","How much are two tickets to Boston?"],["Use 'I want to buy'.","I want to buy a ticket to Boston."]],q:"Where would you like to travel next, and why?"},
+    {id:"travel-04",m:"I'm here on vacation.",slot:"on vacation",o:["on business","to visit my family","for a conference"],t:[["Ask me.","Are you here on vacation?"],["Make it negative.","I'm not here on vacation."]],q:"What is the purpose of your visit?"},
+    {id:"travel-05",m:"Can I get a window seat?",slot:"a window seat",o:["an aisle seat","a receipt","the menu"],t:[["Make it polite.","Could I get a window seat, please?"],["Use 'I'd like'.","I'd like a window seat."]],q:"What kind of seat do you prefer on a plane, and why?"},
+    {id:"travel-06",m:"My flight has been delayed.",slot:"delayed",o:["canceled","overbooked","moved to gate ten"],t:[["Ask me.","Has your flight been delayed?"],["Make it negative.","My flight hasn't been delayed."]],q:"What happened on your last trip?"},
+    {id:"travel-07",m:"Is breakfast included in the price?",slot:"breakfast",o:["parking","the tax","airport pickup"],t:[["Make it a statement.","Breakfast is included in the price."],["Make it negative.","Breakfast isn't included in the price."]],q:"What do you check before booking a hotel?"},
+    {id:"travel-08",m:"Could you take a picture of us?",slot:"take a picture of us",o:["recommend a good restaurant","call a taxi for me","show me on the map"],t:[["Use 'would you mind'.","Would you mind taking a picture of us?"],["Use 'can you'.","Can you take a picture of us?"]],q:"How do you ask a stranger for help when you travel?"},
+    {id:"travel-09",m:"I have a reservation under the name Kim.",slot:"Kim",o:["Smith","Brown","Lee"],t:[["Ask me.","Do you have a reservation under the name Kim?"],["Make it negative.","I don't have a reservation under the name Kim."]],q:"How do you check in at a restaurant or hotel?"},
+    {id:"travel-10",m:"How do I get to the train station?",slot:"the train station",o:["the museum","the city center","this address"],t:[["Make it polite.","Could you tell me how to get to the train station?"],["Use 'what's the best way'.","What's the best way to get to the train station?"]],q:"How do you usually get around when you travel?"},
+    {id:"travel-11",m:"Does this bus go to the airport?",slot:"the airport",o:["the beach","the old town","Central Station"],t:[["Make it a statement.","This bus goes to the airport."],["Make it negative.","This bus doesn't go to the airport."]],q:"How do you get from the airport to your hotel?"},
+    {id:"travel-12",m:"I'd like to exchange some money.",slot:"exchange some money",o:["rent a car","book a tour","buy a SIM card"],t:[["Use 'where can I'.","Where can I exchange some money?"],["Ask me.","Would you like to exchange some money?"]],q:"What do you do on your first day in a new country?"},
+    {id:"travel-13",m:"Could you recommend a good place to eat?",slot:"a good place to eat",o:["a nice hotel","a quiet cafe","something to see"],t:[["Use 'can you'.","Can you recommend a good place to eat?"],["Use 'I'm looking for'.","I'm looking for a good place to eat."]],q:"What kind of food do you like to try when you travel?"},
+    {id:"travel-14",m:"My luggage didn't arrive.",slot:"My luggage",o:["My suitcase","My bag","My package"],t:[["Ask me.","Did your luggage arrive?"],["Make it positive.","My luggage arrived."]],q:"What would you do if your luggage was lost?"},
+    {id:"travel-15",m:"How long does it take to get there by taxi?",slot:"by taxi",o:["on foot","by bus","by subway"],t:[["Use 'how much'.","How much does it cost to get there by taxi?"],["Use 'can I'.","Can I get there by taxi?"]],q:"How do you usually get to the airport?"},
+    {id:"travel-16",m:"Is there a pharmacy around here?",slot:"a pharmacy",o:["an ATM","a convenience store","a gas station"],t:[["Make it a statement.","There is a pharmacy around here."],["Make it negative.","There isn't a pharmacy around here."]],q:"What places do you look for near your hotel?"},
+    {id:"travel-17",m:"We're going to stay for three nights.",slot:"three nights",o:["a week","two nights","the whole weekend"],t:[["Ask me.","Are you going to stay for three nights?"],["Make it negative.","We aren't going to stay for three nights."]],q:"How long do you usually stay when you travel?"},
+    {id:"travel-18",m:"Can I pay by credit card?",slot:"by credit card",o:["in cash","with my phone","in dollars"],t:[["Make it a statement.","You can pay by credit card."],["Make it negative.","I can't pay by credit card."]],q:"How do you usually pay when you travel abroad?"},
+    {id:"travel-19",m:"I missed my connecting flight.",slot:"my connecting flight",o:["the last train","the shuttle bus","my tour"],t:[["Ask me.","Did you miss your connecting flight?"],["Make it negative.","I didn't miss my connecting flight."]],q:"What would you do if you missed your flight?"},
+    {id:"travel-20",m:"What time does the museum open?",slot:"the museum",o:["the store","the restaurant","the front desk"],t:[["Use 'close'.","What time does the museum close?"],["Make it polite.","Could you tell me what time the museum opens?"]],q:"What places do you like to visit when you travel?"}
+  ]},
+  emergency:{name:"긴급상황",p:[
+    {id:"emergency-01",m:"Please call an ambulance!",slot:"an ambulance",o:["the police","the fire department","a doctor"],t:[["Ask me.","Did you call an ambulance?"],["Use 'we need'.","We need an ambulance!"]],q:"What would you do if someone fainted in front of you?"},
+    {id:"emergency-02",m:"I lost my passport.",slot:"my passport",o:["my wallet","my phone","my room key"],t:[["Ask me.","Did you lose your passport?"],["Make it negative.","I didn't lose my passport."]],q:"What would you do if you lost your wallet abroad?"},
+    {id:"emergency-03",m:"My friend is having trouble breathing.",slot:"having trouble breathing",o:["bleeding badly","unconscious","having a seizure"],t:[["Ask me.","Is your friend having trouble breathing?"],["Make it negative.","My friend isn't having trouble breathing."]],q:"How would you describe an emergency to an operator on the phone?"},
+    {id:"emergency-04",m:"Take me to the nearest hospital, please.",slot:"the nearest hospital",o:["the police station","the embassy","the emergency room"],t:[["Make it polite.","Could you take me to the nearest hospital, please?"],["Use 'I need to go to'.","I need to go to the nearest hospital."]],q:"Where would you go first if you got sick while traveling?"},
+    {id:"emergency-05",m:"Someone stole my bag.",slot:"my bag",o:["my laptop","my car","my credit card"],t:[["Ask me.","Did someone steal your bag?"],["Make it negative.","Nobody stole my bag."]],q:"What would you tell the police if your phone was stolen?"},
+    {id:"emergency-06",m:"There's a fire in the kitchen!",slot:"the kitchen",o:["the hallway","the basement","the parking lot"],t:[["Ask me.","Is there a fire in the kitchen?"],["Make it negative.","There isn't a fire in the kitchen."]],q:"What should people do when there is a fire?"},
+    {id:"emergency-07",m:"I'm allergic to peanuts.",slot:"peanuts",o:["penicillin","shellfish","bee stings"],t:[["Ask me.","Are you allergic to peanuts?"],["Make it negative.","I'm not allergic to peanuts."]],q:"Do you have any allergies or medical conditions?"},
+    {id:"emergency-08",m:"Stay calm and follow me.",slot:"follow me",o:["stay low","don't move","keep pressure on the wound"],t:[["Use 'you need to'.","You need to stay calm and follow me."],["Make it polite.","Please stay calm and follow me."]],q:"How would you help a scared person in an emergency?"},
+    {id:"emergency-09",m:"I need help right now!",slot:"help",o:["a doctor","an interpreter","the police"],t:[["Ask me.","Do you need help right now?"],["Make it negative.","I don't need help right now."]],q:"What do you say when you need help fast?"},
+    {id:"emergency-10",m:"I've cut my finger.",slot:"cut my finger",o:["burned my hand","hurt my back","twisted my ankle"],t:[["Ask me.","Have you cut your finger?"],["Make it past.","I cut my finger yesterday."]],q:"Have you ever been hurt at home or while traveling?"},
+    {id:"emergency-11",m:"My child is missing.",slot:"My child",o:["My son","My daughter","My friend"],t:[["Ask me.","Is your child missing?"],["Make it negative.","My child isn't missing."]],q:"What information would you give the police about a missing person?"},
+    {id:"emergency-12",m:"There's been an accident on the highway.",slot:"on the highway",o:["at the corner","in front of the school","near the bridge"],t:[["Ask me.","Has there been an accident on the highway?"],["Make it negative.","There hasn't been an accident on the highway."]],q:"What should you do if you see a car accident?"},
+    {id:"emergency-13",m:"I think I have food poisoning.",slot:"food poisoning",o:["a fever","a broken arm","the flu"],t:[["Ask me.","Do you think you have food poisoning?"],["Make it negative.","I don't think I have food poisoning."]],q:"What do you do when you feel sick?"},
+    {id:"emergency-14",m:"Can you help me find my son?",slot:"my son",o:["my hotel","the exit","my glasses"],t:[["Make it polite.","Could you help me find my son, please?"],["Use 'I can't find'.","I can't find my son."]],q:"What would you do if you got lost in a big city?"},
+    {id:"emergency-15",m:"Someone is following me.",slot:"following me",o:["breaking into my car","shouting at me","standing outside my door"],t:[["Ask me.","Is someone following you?"],["Make it negative.","Nobody is following me."]],q:"What would you do if you felt unsafe on the street?"},
+    {id:"emergency-16",m:"The power is off in our building.",slot:"The power",o:["The water","The heating","The internet"],t:[["Ask me.","Is the power off in your building?"],["Make it negative.","The power isn't off in our building."]],q:"What do you do when the power goes out?"},
+    {id:"emergency-17",m:"Is anyone hurt?",slot:"hurt",o:["injured","bleeding","trapped"],t:[["Make it a statement.","Someone is hurt."],["Make it negative.","Nobody is hurt."]],q:"What questions would you ask at the scene of an accident?"},
+    {id:"emergency-18",m:"I was hit by a bike.",slot:"a bike",o:["a car","a falling sign","a motorcycle"],t:[["Ask me.","Were you hit by a bike?"],["Make it negative.","I wasn't hit by a bike."]],q:"Have you ever had a small accident? What happened?"},
+    {id:"emergency-19",m:"Please press on the wound to stop the bleeding.",slot:"press on the wound",o:["raise his arm","use this towel","hold this bandage"],t:[["Use 'you need to'.","You need to press on the wound to stop the bleeding."],["Make it polite.","Could you press on the wound to stop the bleeding?"]],q:"What basic first aid do you know?"},
+    {id:"emergency-20",m:"We have to leave the building immediately.",slot:"leave the building",o:["call for help","turn off the gas","go to higher ground"],t:[["Ask me.","Do we have to leave the building immediately?"],["Make it negative.","We don't have to leave the building immediately."]],q:"What would you do if there was an earthquake?"}
+  ]}
+};
+// ↑ DATA(구 패턴 데이터)는 보존용: 새 교육과정에서는 주제 이름과 기존 패턴 기록(통계) 표시에만 쓴다.
+
+// ───────── 대화문 데이터 (대화문 중심 교육과정) ─────────
+// lines: 화자 번갈아 4~6줄 · drills: 패턴 드릴(반복/대체/변형) · adapt: 새 큐로 줄 바꾸기 · qs: 자유 질문
+// v: 이 대화문의 새 어휘(3개 이내) · k: 한국어 요약 (k 계열은 리포트·단어장에서만 표시)
+// AUDIO_ID: 대화 줄 {id}-L{n}, 대체 {id}-D{d}-R{k}, 변형 {id}-D{d}-T{k}, 응용 {id}-A{k}, 질문 {id}-Q{k}
+const DIALOGUES = [
+  // 일상
+  {id:"daily-01",topic:"daily",lines:[
+    {sp:"sarah",t:"Good morning. Did you sleep well?"},
+    {sp:"miller",t:"Not really. I stayed up late last night."},
+    {sp:"sarah",t:"Why? Were you watching a movie?"},
+    {sp:"miller",t:"No, I was finishing a report."},
+    {sp:"sarah",t:"You should get some coffee, then."},
+    {sp:"miller",t:"Good idea. I'll get a large one."}],
+   drills:[{line:1,slot:"last night",o:[{w:"on Sunday",k:"일요일에"},{w:"yesterday",k:"어제"},{w:"again",k:"또"}],
+     t:[["Ask me.","Did you stay up late last night?"],["Make it negative.","I didn't stay up late last night."]]}],
+   adapt:[{cue:"Replay with 'a book'.",line:3,ans:"No, I was finishing a book."},{cue:"Replay with 'a small one'.",line:5,ans:"Good idea. I'll get a small one."}],
+   qs:["What time did you go to bed last night?","What do you usually drink in the morning?"],
+   v:[{w:"stay up late",k:"늦게까지 안 자다"},{w:"report",k:"보고서"},{w:"large",k:"큰 (사이즈)"}],
+   k:"Sarah가 잘 잤는지 묻자 Miller는 보고서를 끝내느라 늦게 잤다고 하고, 큰 커피를 사 마시기로 한다."},
+  {id:"daily-02",topic:"daily",lines:[
+    {sp:"sarah",t:"What are you doing this weekend?"},
+    {sp:"miller",t:"I'm going hiking with my brother."},
+    {sp:"sarah",t:"That sounds fun. Where are you going?"},
+    {sp:"miller",t:"To a mountain near the city."},
+    {sp:"sarah",t:"Don't forget to check the weather."},
+    {sp:"miller",t:"Thanks. I will."}],
+   drills:[{line:1,slot:"my brother",o:[{w:"my friends",k:"친구들"},{w:"my dog",k:"우리 개"},{w:"my coworkers",k:"동료들"}],
+     t:[["Ask me.","Are you going hiking with your brother?"],["Make it negative.","I'm not going hiking with my brother."]]}],
+   adapt:[{cue:"Replay with 'tomorrow'.",line:0,ans:"What are you doing tomorrow?"},{cue:"Replay with 'a lake'.",line:3,ans:"To a lake near the city."}],
+   qs:["What do you like to do on weekends?","Who do you usually spend your weekends with?"],
+   v:[{w:"go hiking",k:"등산 가다"},{w:"mountain",k:"산"},{w:"weather",k:"날씨"}],
+   k:"Miller는 주말에 형(남동생)과 도시 근처 산으로 등산을 간다고 하고, Sarah는 날씨를 확인하라고 한다."},
+  {id:"daily-03",topic:"daily",lines:[
+    {sp:"sarah",t:"We're out of milk again."},
+    {sp:"miller",t:"I can go to the store after lunch."},
+    {sp:"sarah",t:"Great. Could you get some eggs too?"},
+    {sp:"miller",t:"Sure. Do we need anything else?"},
+    {sp:"sarah",t:"Maybe some bread for tomorrow."},
+    {sp:"miller",t:"Okay. I'll make a list."}],
+   drills:[{line:2,slot:"some eggs",o:[{w:"some apples",k:"사과 좀"},{w:"some rice",k:"쌀 좀"},{w:"some butter",k:"버터 좀"}],
+     t:[["Use 'can you'.","Great. Can you get some eggs too?"],["Use 'I need'.","Great. I need some eggs too."]]}],
+   adapt:[{cue:"Replay with 'coffee'.",line:0,ans:"We're out of coffee again."},{cue:"Replay with 'after work'.",line:1,ans:"I can go to the store after work."}],
+   qs:["What do you need to buy this week?","Where do you usually buy food?"],
+   v:[{w:"be out of",k:"~이 다 떨어지다"},{w:"anything else",k:"그 밖에 다른 것"},{w:"make a list",k:"목록을 만들다"}],
+   k:"우유가 또 떨어져서 Miller가 점심 후 장을 보기로 하고, Sarah는 달걀과 빵도 부탁한다."},
+  {id:"daily-04",topic:"daily",lines:[
+    {sp:"sarah",t:"You look tired. Are you okay?"},
+    {sp:"miller",t:"I have a headache today."},
+    {sp:"sarah",t:"Do you want some medicine?"},
+    {sp:"miller",t:"No, thanks. I'll just drink some water."},
+    {sp:"sarah",t:"Okay. Take a break if you need one."},
+    {sp:"miller",t:"Thanks. I will."}],
+   drills:[{line:1,slot:"a headache",o:[{w:"a cold",k:"감기"},{w:"a fever",k:"열"},{w:"a stomachache",k:"복통"}],
+     t:[["Ask me.","Do you have a headache today?"],["Make it negative.","I don't have a headache today."]]}],
+   adapt:[{cue:"Replay with 'some tea'.",line:2,ans:"Do you want some tea?"},{cue:"Replay with 'go home early'.",line:3,ans:"No, thanks. I'll just go home early."}],
+   qs:["What do you do when you have a headache?","How do you relax when you are tired?"],
+   v:[{w:"headache",k:"두통"},{w:"medicine",k:"약"},{w:"take a break",k:"잠깐 쉬다"}],
+   k:"피곤해 보이는 Miller는 두통이 있다고 하고, 약 대신 물을 마시겠다고 한다. Sarah는 필요하면 쉬라고 한다."},
+  {id:"daily-05",topic:"daily",lines:[
+    {sp:"sarah",t:"Hi. Are you the new neighbor?"},
+    {sp:"miller",t:"Yes. I just moved in last week."},
+    {sp:"sarah",t:"Welcome! How do you like the area?"},
+    {sp:"miller",t:"I like it. It's quiet and close to the park."},
+    {sp:"sarah",t:"There's a nice bakery around the corner, too."},
+    {sp:"miller",t:"Really? I'll try it tomorrow."}],
+   drills:[{line:1,slot:"last week",o:[{w:"yesterday",k:"어제"},{w:"two days ago",k:"이틀 전에"},{w:"last month",k:"지난달에"}],
+     t:[["Ask me.","Did you just move in last week?"],["Make it negative.","I didn't move in last week."]]}],
+   adapt:[{cue:"Replay with 'coffee shop'.",line:4,ans:"There's a nice coffee shop around the corner, too."},{cue:"Replay with 'this weekend'.",line:5,ans:"Really? I'll try it this weekend."}],
+   qs:["How do you like your neighborhood?","What is near your home?"],
+   v:[{w:"neighbor",k:"이웃"},{w:"move in",k:"이사 오다"},{w:"around the corner",k:"모퉁이 돌면 바로"}],
+   k:"Sarah가 새로 이사 온 이웃 Miller를 환영하고, 근처의 좋은 빵집을 알려 준다."},
+  {id:"daily-06",topic:"daily",lines:[
+    {sp:"sarah",t:"Have you seen my keys?"},
+    {sp:"miller",t:"I think they're on the kitchen table."},
+    {sp:"sarah",t:"I looked there. They're not there."},
+    {sp:"miller",t:"Did you check your coat pocket?"},
+    {sp:"sarah",t:"Oh, here they are. Thanks!"},
+    {sp:"miller",t:"You always put them in your pocket."}],
+   drills:[{line:3,slot:"your coat pocket",o:[{w:"your bag",k:"가방"},{w:"the car",k:"차 안"},{w:"the sofa",k:"소파"}],
+     t:[["Make it a command.","Check your coat pocket."],["Use 'you should'.","You should check your coat pocket."]]}],
+   adapt:[{cue:"Replay with 'my glasses'.",line:0,ans:"Have you seen my glasses?"},{cue:"Replay with 'by the door'.",line:1,ans:"I think they're by the door."}],
+   qs:["What do you often lose at home?","Where do you usually put your keys?"],
+   v:[{w:"keys",k:"열쇠"},{w:"pocket",k:"주머니"},{w:"check",k:"확인하다"}],
+   k:"Sarah가 열쇠를 찾자 Miller가 코트 주머니를 확인해 보라고 하고, 실제로 거기서 찾는다."},
+  // 비즈니스
+  {id:"business-01",topic:"business",lines:[
+    {sp:"sarah",t:"Do you have time for a meeting this week?"},
+    {sp:"miller",t:"I'm busy on Monday, but Tuesday works."},
+    {sp:"sarah",t:"How about Tuesday at ten?"},
+    {sp:"miller",t:"That's fine. Where should we meet?"},
+    {sp:"sarah",t:"Let's use the small meeting room."},
+    {sp:"miller",t:"Great. I'll send an invitation."}],
+   drills:[{line:4,slot:"the small meeting room",o:[{w:"my office",k:"제 사무실"},{w:"the room upstairs",k:"위층 방"},{w:"the cafe downstairs",k:"아래층 카페"}],
+     t:[["Use 'should we'.","Should we use the small meeting room?"],["Make it negative.","Let's not use the small meeting room."]]}],
+   adapt:[{cue:"Replay with 'eleven'.",line:2,ans:"How about Tuesday at eleven?"},{cue:"Replay with 'the agenda'.",line:5,ans:"Great. I'll send the agenda."}],
+   qs:["When are you usually free for meetings?","Where do you like to have meetings?"],
+   v:[{w:"works",k:"(시간이) 괜찮다"},{w:"meeting room",k:"회의실"},{w:"invitation",k:"초대(회의 초대장)"}],
+   k:"Sarah와 Miller가 이번 주 회의를 화요일 10시 작은 회의실로 잡고, Miller가 초대장을 보내기로 한다."},
+  {id:"business-02",topic:"business",lines:[
+    {sp:"sarah",t:"When is the sales report due?"},
+    {sp:"miller",t:"It's due on Friday."},
+    {sp:"sarah",t:"Can you finish it by Thursday?"},
+    {sp:"miller",t:"I'll try, but I need the latest numbers."},
+    {sp:"sarah",t:"I'll email them to you this afternoon."},
+    {sp:"miller",t:"Perfect. Then I can finish it on time."}],
+   drills:[{line:2,slot:"by Thursday",o:[{w:"by tomorrow",k:"내일까지"},{w:"by noon",k:"정오까지"},{w:"by the end of the day",k:"오늘 안에"}],
+     t:[["Make it polite.","Could you finish it by Thursday?"],["Use 'I need you to'.","I need you to finish it by Thursday."]]}],
+   adapt:[{cue:"Replay with 'budget'.",line:0,ans:"When is the budget report due?"},{cue:"Replay with 'tonight'.",line:4,ans:"I'll email them to you tonight."}],
+   qs:["What do you have to finish this week?","What do you do when you can't finish work on time?"],
+   v:[{w:"due",k:"마감인"},{w:"latest",k:"최신의"},{w:"on time",k:"제시간에"}],
+   k:"금요일 마감인 영업 보고서를 목요일까지 끝낼 수 있는지 Sarah가 묻고, 최신 수치를 오후에 보내 주기로 한다."},
+  {id:"business-03",topic:"business",lines:[
+    {sp:"sarah",t:"Hello, this is Sarah from the sales team."},
+    {sp:"miller",t:"Hi, Sarah. How can I help you?"},
+    {sp:"sarah",t:"I'm calling about the order we placed last week."},
+    {sp:"miller",t:"Let me check. Yes, it will arrive tomorrow."},
+    {sp:"sarah",t:"That's great news. Thank you."},
+    {sp:"miller",t:"You're welcome. Call me if you have any questions."}],
+   drills:[{line:2,slot:"last week",o:[{w:"on Monday",k:"월요일에"},{w:"yesterday",k:"어제"},{w:"two days ago",k:"이틀 전에"}],
+     t:[["Ask me.","Are you calling about the order you placed last week?"],["Make it negative.","I'm not calling about the order we placed last week."]]}],
+   adapt:[{cue:"Replay with 'marketing'.",line:0,ans:"Hello, this is Sarah from the marketing team."},{cue:"Replay with 'on Friday'.",line:3,ans:"Let me check. Yes, it will arrive on Friday."}],
+   qs:["Why do people call your office or school?","Do you prefer phone calls or emails? Why?"],
+   v:[{w:"order",k:"주문"},{w:"place an order",k:"주문하다"},{w:"arrive",k:"도착하다"}],
+   k:"영업팀 Sarah가 지난주 주문 건으로 전화하고, Miller가 확인해 보니 내일 도착한다고 알려 준다."},
+  {id:"business-04",topic:"business",lines:[
+    {sp:"sarah",t:"Hi, are you new here?"},
+    {sp:"miller",t:"Yes, today is my first day."},
+    {sp:"sarah",t:"Welcome to the team. Which department are you in?"},
+    {sp:"miller",t:"I'm in marketing."},
+    {sp:"sarah",t:"Nice. Let me know if you need anything."},
+    {sp:"miller",t:"Thanks. Where can I get some coffee?"}],
+   drills:[{line:3,slot:"marketing",o:[{w:"sales",k:"영업"},{w:"accounting",k:"회계"},{w:"customer service",k:"고객 서비스"}],
+     t:[["Ask me.","Are you in marketing?"],["Make it negative.","I'm not in marketing."]]}],
+   adapt:[{cue:"Replay with 'the company'.",line:2,ans:"Welcome to the company. Which department are you in?"},{cue:"Replay with 'some water'.",line:5,ans:"Thanks. Where can I get some water?"}],
+   qs:["What was your first day at work or school like?","What do you say to a new coworker?"],
+   v:[{w:"department",k:"부서"},{w:"first day",k:"첫날"},{w:"let me know",k:"알려 줘"}],
+   k:"첫 출근한 Miller에게 Sarah가 인사하고 부서를 묻는다. Miller는 마케팅 부서라고 하고 커피 마실 곳을 묻는다."},
+  {id:"business-05",topic:"business",lines:[
+    {sp:"sarah",t:"The printer isn't working again."},
+    {sp:"miller",t:"Did you check the paper?"},
+    {sp:"sarah",t:"Yes, there's plenty of paper."},
+    {sp:"miller",t:"Then let's call the IT team."},
+    {sp:"sarah",t:"Good idea. I need these copies for a meeting."},
+    {sp:"miller",t:"You can use the printer on the third floor."}],
+   drills:[{line:0,slot:"The printer",o:[{w:"The copier",k:"복사기"},{w:"My laptop",k:"내 노트북"},{w:"The internet",k:"인터넷"}],
+     t:[["Make it positive.","The printer is working again."],["Ask me.","Is the printer working again?"]]}],
+   adapt:[{cue:"Replay with 'the cable'.",line:1,ans:"Did you check the cable?"},{cue:"Replay with 'second floor'.",line:5,ans:"You can use the printer on the second floor."}],
+   qs:["What do you do when your computer stops working?","Who helps you when something breaks at work or school?"],
+   v:[{w:"printer",k:"프린터"},{w:"plenty of",k:"충분히 많은"},{w:"copies",k:"복사본"}],
+   k:"프린터가 또 고장 나서 Sarah와 Miller가 원인을 찾다가 IT팀에 연락하기로 하고, 3층 프린터를 쓰라고 한다."},
+  {id:"business-06",topic:"business",lines:[
+    {sp:"sarah",t:"Can I take Friday off next week?"},
+    {sp:"miller",t:"Sure. Is everything okay?"},
+    {sp:"sarah",t:"Yes. My sister is getting married."},
+    {sp:"miller",t:"Congratulations! Who will cover your work?"},
+    {sp:"sarah",t:"Jenny can help with my work."},
+    {sp:"miller",t:"Okay. Please put it in the calendar."}],
+   drills:[{line:0,slot:"Friday",o:[{w:"Monday",k:"월요일"},{w:"two days",k:"이틀"},{w:"the afternoon",k:"오후"}],
+     t:[["Make it polite.","Could I take Friday off next week?"],["Use 'I'd like to'.","I'd like to take Friday off next week."]]}],
+   adapt:[{cue:"Replay with 'my brother'.",line:2,ans:"Yes. My brother is getting married."},{cue:"Replay with 'the schedule'.",line:5,ans:"Okay. Please put it in the schedule."}],
+   qs:["When did you last take a day off?","What do you like to do on your days off?"],
+   v:[{w:"take a day off",k:"하루 쉬다"},{w:"get married",k:"결혼하다"},{w:"cover",k:"(업무를) 대신 맡다"}],
+   k:"Sarah가 여동생(언니) 결혼식 때문에 다음 주 금요일 휴가를 요청하고, Miller가 허락하며 일정표에 올리라고 한다."},
+  // 여행
+  {id:"travel-01",topic:"travel",lines:[
+    {sp:"sarah",t:"I have a reservation for two nights."},
+    {sp:"miller",t:"Can I see your passport, please?"},
+    {sp:"sarah",t:"Here you are. Is breakfast included?"},
+    {sp:"miller",t:"Yes, it's served from seven to ten."},
+    {sp:"sarah",t:"Great. What time is checkout?"},
+    {sp:"miller",t:"Checkout is at eleven."}],
+   drills:[{line:0,slot:"two nights",o:[{w:"three nights",k:"3박"},{w:"one night",k:"1박"},{w:"a week",k:"일주일"}],
+     t:[["Ask me.","Do you have a reservation for two nights?"],["Make it negative.","I don't have a reservation for two nights."]]}],
+   adapt:[{cue:"Replay with 'parking'.",line:2,ans:"Here you are. Is parking included?"},{cue:"Replay with 'noon'.",line:5,ans:"Checkout is at noon."}],
+   qs:["What do you check before you book a hotel?","Do you eat breakfast at the hotel when you travel?"],
+   v:[{w:"reservation",k:"예약"},{w:"included",k:"포함된"},{w:"checkout",k:"체크아웃"}],
+   k:"호텔 체크인. Sarah가 2박 예약을 말하고 조식 포함 여부와 체크아웃 시간을 묻는다."},
+  {id:"travel-02",topic:"travel",lines:[
+    {sp:"sarah",t:"Excuse me. How do I get to the train station?"},
+    {sp:"miller",t:"Go straight and turn left at the bank."},
+    {sp:"sarah",t:"Is it far from here?"},
+    {sp:"miller",t:"No, it's about a ten-minute walk."},
+    {sp:"sarah",t:"Thank you so much."},
+    {sp:"miller",t:"No problem. Have a nice trip."}],
+   drills:[{line:1,slot:"the bank",o:[{w:"the corner",k:"모퉁이"},{w:"the traffic light",k:"신호등"},{w:"the post office",k:"우체국"}],
+     t:[["Use 'you should'.","You should go straight and turn left at the bank."],["Use 'turn right'.","Go straight and turn right at the bank."]]}],
+   adapt:[{cue:"Replay with 'the museum'.",line:0,ans:"Excuse me. How do I get to the museum?"},{cue:"Replay with 'five'.",line:3,ans:"No, it's about a five-minute walk."}],
+   qs:["How do you find your way in a new city?","How do you get to the nearest station from your home?"],
+   v:[{w:"go straight",k:"직진하다"},{w:"turn left",k:"왼쪽으로 돌다"},{w:"far",k:"먼"}],
+   k:"Sarah가 기차역 가는 길을 묻고, Miller가 직진 후 은행에서 왼쪽으로 돌면 걸어서 10분이라고 알려 준다."},
+  {id:"travel-03",topic:"travel",lines:[
+    {sp:"sarah",t:"Are you ready to order?"},
+    {sp:"miller",t:"I'll have the chicken salad, please."},
+    {sp:"sarah",t:"Would you like something to drink?"},
+    {sp:"miller",t:"Just water, please."},
+    {sp:"sarah",t:"Sure. Your food will be ready in ten minutes."},
+    {sp:"miller",t:"Great, thanks."}],
+   drills:[{line:1,slot:"the chicken salad",o:[{w:"the soup",k:"수프"},{w:"the steak",k:"스테이크"},{w:"the fish",k:"생선 요리"}],
+     t:[["Use 'I'd like'.","I'd like the chicken salad, please."],["Use 'can I get'.","Can I get the chicken salad, please?"]]}],
+   adapt:[{cue:"Replay with 'orange juice'.",line:3,ans:"Just orange juice, please."},{cue:"Replay with 'twenty minutes'.",line:4,ans:"Sure. Your food will be ready in twenty minutes."}],
+   qs:["What do you usually order at a restaurant?","What is your favorite food?"],
+   v:[{w:"order",k:"주문하다"},{w:"something to drink",k:"마실 것"},{w:"ready",k:"준비된"}],
+   k:"식당에서 Sarah(직원)가 주문을 받고, Miller는 치킨 샐러드와 물을 주문한다. 음식은 10분 후에 나온다."},
+  {id:"travel-04",topic:"travel",lines:[
+    {sp:"sarah",t:"Two tickets to the airport, please."},
+    {sp:"miller",t:"One way or round trip?"},
+    {sp:"sarah",t:"One way. When does the next train leave?"},
+    {sp:"miller",t:"In fifteen minutes, from platform three."},
+    {sp:"sarah",t:"Can I pay by card?"},
+    {sp:"miller",t:"Yes, of course. Here are your tickets."}],
+   drills:[{line:4,slot:"by card",o:[{w:"in cash",k:"현금으로"},{w:"with my phone",k:"휴대폰으로"},{w:"with this coupon",k:"이 쿠폰으로"}],
+     t:[["Make it polite.","Could I pay by card?"],["Make it a statement.","I can pay by card."]]}],
+   adapt:[{cue:"Replay with 'the city center'.",line:0,ans:"Two tickets to the city center, please."},{cue:"Replay with 'platform five'.",line:3,ans:"In fifteen minutes, from platform five."}],
+   qs:["How do you usually travel between cities?","Do you prefer trains or buses? Why?"],
+   v:[{w:"one way",k:"편도"},{w:"round trip",k:"왕복"},{w:"platform",k:"승강장"}],
+   k:"Sarah가 공항행 기차표 두 장(편도)을 사고, 다음 기차는 15분 뒤 3번 승강장에서 출발한다."},
+  {id:"travel-05",topic:"travel",lines:[
+    {sp:"sarah",t:"Excuse me. Is the flight to Tokyo delayed?"},
+    {sp:"miller",t:"It's delayed by two hours."},
+    {sp:"sarah",t:"Oh no. Where can I wait?"},
+    {sp:"miller",t:"You can wait in the lounge on the second floor."},
+    {sp:"sarah",t:"Will there be an announcement?"},
+    {sp:"miller",t:"Yes. Please listen for your gate number."}],
+   drills:[{line:1,slot:"two hours",o:[{w:"an hour",k:"한 시간"},{w:"thirty minutes",k:"30분"},{w:"three hours",k:"세 시간"}],
+     t:[["Ask me.","Is it delayed by two hours?"],["Make it negative.","It isn't delayed by two hours."]]}],
+   adapt:[{cue:"Replay with 'Paris'.",line:0,ans:"Excuse me. Is the flight to Paris delayed?"},{cue:"Replay with 'near gate ten'.",line:3,ans:"You can wait in the lounge near gate ten."}],
+   qs:["What do you do when your flight is delayed?","What do you like to do at the airport?"],
+   v:[{w:"delayed",k:"지연된"},{w:"lounge",k:"라운지, 대기실"},{w:"announcement",k:"안내 방송"}],
+   k:"도쿄행 비행기가 2시간 지연되어 Sarah가 기다릴 곳을 묻고, Miller는 2층 라운지에서 안내 방송을 들으라고 한다."},
+  {id:"travel-06",topic:"travel",lines:[
+    {sp:"sarah",t:"Do you have this shirt in a medium?"},
+    {sp:"miller",t:"Let me check. Sorry, we only have a large."},
+    {sp:"sarah",t:"That's okay. Can I try it on?"},
+    {sp:"miller",t:"Sure. The fitting room is over there."},
+    {sp:"sarah",t:"It fits well. I'll take it."},
+    {sp:"miller",t:"Great. Would you like a bag?"}],
+   drills:[{line:0,slot:"a medium",o:[{w:"a small",k:"스몰 사이즈"},{w:"blue",k:"파란색"},{w:"a bigger size",k:"더 큰 사이즈"}],
+     t:[["Use 'I'm looking for'.","I'm looking for this shirt in a medium."],["Use 'I need'.","I need this shirt in a medium."]]}],
+   adapt:[{cue:"Replay with 'I love it'.",line:4,ans:"I love it. I'll take it."},{cue:"Replay with 'a receipt'.",line:5,ans:"Great. Would you like a receipt?"}],
+   qs:["What do you like to buy when you travel?","Do you try clothes on before you buy them?"],
+   v:[{w:"medium",k:"중간(M) 사이즈"},{w:"try on",k:"입어 보다"},{w:"fit",k:"(옷이) 맞다"}],
+   k:"옷 가게에서 Sarah가 M 사이즈 셔츠를 찾지만 L만 있어서 입어 보고, 잘 맞아서 산다."},
+  // 긴급상황
+  {id:"emergency-01",topic:"emergency",lines:[
+    {sp:"sarah",t:"Help! A man fell down on the street."},
+    {sp:"miller",t:"Is he breathing?"},
+    {sp:"sarah",t:"Yes, but he isn't moving."},
+    {sp:"miller",t:"I'll call an ambulance."},
+    {sp:"sarah",t:"Should I move him?"},
+    {sp:"miller",t:"No. Stay with him until help comes."}],
+   drills:[{line:3,slot:"an ambulance",o:[{w:"the police",k:"경찰"},{w:"a doctor",k:"의사"},{w:"the fire department",k:"소방서"}],
+     t:[["Ask me.","Will you call an ambulance?"],["Make it negative.","I won't call an ambulance."]]}],
+   adapt:[{cue:"Replay with 'in the park'.",line:0,ans:"Help! A man fell down in the park."},{cue:"Replay with 'awake'.",line:1,ans:"Is he awake?"}],
+   qs:["What would you do if someone fell down in front of you?","What is the emergency number in your country?"],
+   v:[{w:"fall down",k:"넘어지다, 쓰러지다"},{w:"breathe",k:"숨 쉬다"},{w:"ambulance",k:"구급차"}],
+   k:"길에서 한 남자가 쓰러져 Sarah가 도움을 청한다. Miller는 구급차를 부르고, 환자를 움직이지 말고 곁에 있으라고 한다."},
+  {id:"emergency-02",topic:"emergency",lines:[
+    {sp:"sarah",t:"I think I lost my passport."},
+    {sp:"miller",t:"When did you last see it?"},
+    {sp:"sarah",t:"At the hotel this morning."},
+    {sp:"miller",t:"Let's check your bag again."},
+    {sp:"sarah",t:"It's not here. What should I do?"},
+    {sp:"miller",t:"We should go to the embassy right away."}],
+   drills:[{line:0,slot:"my passport",o:[{w:"my wallet",k:"지갑"},{w:"my phone",k:"휴대폰"},{w:"my room key",k:"방 열쇠"}],
+     t:[["Ask me.","Do you think you lost your passport?"],["Make it negative.","I don't think I lost my passport."]]}],
+   adapt:[{cue:"Replay with 'at the cafe'.",line:2,ans:"At the cafe this morning."},{cue:"Replay with 'the police station'.",line:5,ans:"We should go to the police station right away."}],
+   qs:["What would you do if you lost your wallet?","Where do you keep your passport when you travel?"],
+   v:[{w:"passport",k:"여권"},{w:"embassy",k:"대사관"},{w:"right away",k:"즉시"}],
+   k:"Sarah가 여권을 잃어버린 것 같다고 하자 Miller가 가방을 함께 확인하고, 없으니 바로 대사관에 가자고 한다."},
+  {id:"emergency-03",topic:"emergency",lines:[
+    {sp:"sarah",t:"Do you hear that? It's the fire alarm."},
+    {sp:"miller",t:"We need to leave the building now."},
+    {sp:"sarah",t:"Should we take the elevator?"},
+    {sp:"miller",t:"No. Use the stairs. It's safer."},
+    {sp:"sarah",t:"Where do we meet outside?"},
+    {sp:"miller",t:"In the parking lot across the street."}],
+   drills:[{line:1,slot:"leave the building",o:[{w:"call for help",k:"도움을 요청하다"},{w:"stay calm",k:"침착하다"},{w:"find the exit",k:"출구를 찾다"}],
+     t:[["Ask me.","Do we need to leave the building now?"],["Make it negative.","We don't need to leave the building now."]]}],
+   adapt:[{cue:"Replay with 'wait'.",line:4,ans:"Where do we wait outside?"},{cue:"Replay with 'in the park'.",line:5,ans:"In the park across the street."}],
+   qs:["What should people do when they hear a fire alarm?","Where is the nearest exit from your room?"],
+   v:[{w:"fire alarm",k:"화재경보"},{w:"stairs",k:"계단"},{w:"parking lot",k:"주차장"}],
+   k:"화재경보가 울리자 Miller가 바로 건물을 나가자고 하고, 엘리베이터 대신 계단으로 내려가 길 건너 주차장에서 모이기로 한다."},
+  {id:"emergency-04",topic:"emergency",lines:[
+    {sp:"sarah",t:"I feel sick. I think it's something I ate."},
+    {sp:"miller",t:"Do you have a fever?"},
+    {sp:"sarah",t:"No, but my stomach really hurts."},
+    {sp:"miller",t:"You should see a doctor today."},
+    {sp:"sarah",t:"Is there a clinic near here?"},
+    {sp:"miller",t:"Yes, there's one next to the pharmacy."}],
+   drills:[{line:3,slot:"see a doctor",o:[{w:"drink some water",k:"물을 마시다"},{w:"go home",k:"집에 가다"},{w:"get some rest",k:"좀 쉬다"}],
+     t:[["Ask me.","Should I see a doctor today?"],["Use 'you need to'.","You need to see a doctor today."]]}],
+   adapt:[{cue:"Replay with 'my head'.",line:2,ans:"No, but my head really hurts."},{cue:"Replay with 'the bank'.",line:5,ans:"Yes, there's one next to the bank."}],
+   qs:["What do you do when you feel sick?","When did you last see a doctor?"],
+   v:[{w:"stomach",k:"배, 위"},{w:"clinic",k:"의원, 진료소"},{w:"pharmacy",k:"약국"}],
+   k:"먹은 것 때문에 배가 아픈 Sarah에게 Miller가 오늘 병원에 가라고 하고, 약국 옆에 의원이 있다고 알려 준다."},
+  {id:"emergency-05",topic:"emergency",lines:[
+    {sp:"sarah",t:"Excuse me, officer. Someone stole my bag."},
+    {sp:"miller",t:"When did it happen?"},
+    {sp:"sarah",t:"About ten minutes ago, in the subway."},
+    {sp:"miller",t:"What was in your bag?"},
+    {sp:"sarah",t:"My wallet and my phone."},
+    {sp:"miller",t:"Please fill out this form."}],
+   drills:[{line:5,slot:"fill out this form",o:[{w:"wait here",k:"여기서 기다리다"},{w:"sign here",k:"여기에 서명하다"},{w:"show me your ID",k:"신분증을 보여 주다"}],
+     t:[["Make it polite.","Could you fill out this form, please?"],["Use 'you need to'.","You need to fill out this form."]]}],
+   adapt:[{cue:"Replay with 'twenty'.",line:2,ans:"About twenty minutes ago, in the subway."},{cue:"Replay with 'my laptop'.",line:4,ans:"My wallet and my laptop."}],
+   qs:["What would you tell the police if your phone was stolen?","How do you keep your things safe when you travel?"],
+   v:[{w:"steal (stole)",k:"훔치다"},{w:"officer",k:"경찰관"},{w:"fill out",k:"(서류를) 작성하다"}],
+   k:"지하철에서 가방을 도난당한 Sarah가 경찰관 Miller에게 신고하고, 지갑과 휴대폰이 들어 있었다고 말한다."},
+  {id:"emergency-06",topic:"emergency",lines:[
+    {sp:"sarah",t:"The lights just went out."},
+    {sp:"miller",t:"It's a power outage. Do you have a flashlight?"},
+    {sp:"sarah",t:"Yes, it's in the drawer."},
+    {sp:"miller",t:"Good. Let's check if the neighbors are okay."},
+    {sp:"sarah",t:"Should we call the building manager?"},
+    {sp:"miller",t:"Yes. I'll call while you get the flashlight."}],
+   drills:[{line:4,slot:"the building manager",o:[{w:"the power company",k:"전력 회사"},{w:"our neighbors",k:"이웃들"},{w:"the front desk",k:"프런트"}],
+     t:[["Make it a statement.","We should call the building manager."],["Use 'let's'.","Let's call the building manager."]]}],
+   adapt:[{cue:"Replay with 'the internet'.",line:0,ans:"The internet just went out."},{cue:"Replay with 'in the kitchen'.",line:2,ans:"Yes, it's in the kitchen."}],
+   qs:["What do you do when the power goes out?","What should every home have for emergencies?"],
+   v:[{w:"power outage",k:"정전"},{w:"flashlight",k:"손전등"},{w:"drawer",k:"서랍"}],
+   k:"갑자기 불이 나가자 Miller가 정전이라며 손전등을 찾고, 이웃을 확인한 뒤 건물 관리인에게 연락하기로 한다."}
+];
+const TOPIC_NAME={daily:"일상",business:"비즈니스",travel:"여행",emergency:"긴급상황"};
+const dlgById=id=>DIALOGUES.find(d=>d.id===id)||null;
+const STAGES=['① 듣기','② 따라하기','③ 암기','④ 드릴','⑤ 응용','⑥ 대화'];
+const PASS=0.85, MAX_TRIES=3, APP_MIN_WORDS=3, FAST=1.25;
+
+// ───────── 유틸 ─────────
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ───────── 설정 ─────────
+const DEF={topic:'daily',count:3,dcount:1,rate:1,limit:10,blind:false};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('drill_cfg')||'{}'));}catch(e){S={...DEF};}
+const save=()=>{try{localStorage.setItem('drill_cfg',JSON.stringify(S));}catch(e){}};
+
+// ───────── 텍스트 정규화 & 채점 ─────────
+const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function nw(n){
+  if(n<20)return ONES[n];
+  if(n<100)return TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:'');
+  if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' '+nw(n%100):'');
+  if(n<1e6)return nw(Math.floor(n/1000))+' thousand'+(n%1000?' '+nw(n%1000):'');
+  return String(n);
+}
+function norm(s){
+  s=String(s||'').toLowerCase().replace(/[’‘`´]/g,"'");
+  s=s.replace(/(\d+):(\d+)/g,'$1 $2').replace(/%/g,' percent ').replace(/&/g,' and ');
+  s=s.replace(/\d+/g,d=>' '+nw(parseInt(d,10))+' ');
+  s=s.replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not')
+     .replace(/\bshan't\b/g,'shall not').replace(/\bain't\b/g,'is not')
+     .replace(/n't\b/g,' not')
+     .replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would')
+     .replace(/\blet's\b/g,'let us')
+     .replace(/\b(it|he|she|that|what|where|there|here|who)'s (been|got)\b/g,'$1 has $2')
+     .replace(/\b(it|he|she|that|what|where|there|here|who|how|when|why|this)'s\b/g,'$1 is');
+  s=s.replace(/'/g,'').replace(/[^a-z0-9 ]+/g,' ');
+  return s.split(/\s+/).filter(Boolean);
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m)return n; if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const cur=[i];
+    for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[n];
+}
+const sim=(a,b)=>{const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:0;};
+function hasSeq(hay,needle){
+  if(!needle.length)return true;
+  outer:for(let i=0;i+needle.length<=hay.length;i++){for(let j=0;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return true;}
+  return false;
+}
+function lcsMark(a,b){
+  const m=a.length,n=b.length,T=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const A=new Array(m).fill(false),B=new Array(n).fill(false);let i=0,j=0;
+  while(i<m&&j<n){if(a[i]===b[j]){A[i]=B[j]=true;i++;j++;}else if(T[i+1][j]>=T[i][j+1])i++;else j++;}
+  return [A,B];
+}
+// 영어로 인식되는지: 글자 대부분이 라틴 문자
+function isEnglish(s){const all=(String(s).match(/\p{L}/gu)||[]).length,lat=(String(s).match(/[a-z]/gi)||[]).length;return all>0&&lat/all>=0.9;}
+function judge(it,alts){
+  alts=(alts||[]).map(s=>String(s||'').trim());
+  if(!alts.length)alts=[''];
+  if(it.kind==='comm'){
+    let best=null;
+    for(const a of alts){
+      const w=norm(a).length,en=isEnglish(a),r={said:a,score:null,ok:w>=APP_MIN_WORDS&&en,cueOK:true,words:w,en};
+      if(!best||(r.ok&&!best.ok)||(r.ok===best.ok&&w>best.words))best=r;
+    }
+    return best;
+  }
+  const exp=norm(it.ans),cue=it.cue?norm(it.cue):null;let best=null;
+  for(const a of alts){
+    const tk=norm(a),score=sim(exp,tk),cueOK=!cue||hasSeq(tk,cue),ok=score>=PASS&&cueOK;
+    const r={said:a,score,ok,cueOK};
+    if(!best||(r.ok&&!best.ok)||(r.ok===best.ok&&r.score>best.score))best=r;
+  }
+  return best;
+}
+
+// ───────── 음성 합성 ─────────
+const TTS='speechSynthesis' in window;
+let vS=null,vM=null;
+const FEMALE=/samantha|zira|jenny|aria|karen|victoria|susan|allison|ava|serena|female|google us english|moira|tessa|fiona|libby|sonia|emma|michelle|joanna|salli|kendra/i;
+const MALE=/daniel|alex\b|david|guy|fred|mark|\bmale\b|ryan|tom\b|aaron|james|christopher|eric|rishi|oliver|matthew|joey|justin/i;
+function pickVoices(){
+  if(!TTS)return;
+  const all=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  const us=all.filter(v=>/en[-_]US/i.test(v.lang));
+  const pool=us.length?us:all;
+  vS=pool.find(v=>FEMALE.test(v.name))||all.find(v=>FEMALE.test(v.name))||pool[0]||null;
+  vM=pool.find(v=>MALE.test(v.name)&&v!==vS)||all.find(v=>MALE.test(v.name)&&v!==vS)||pool.find(v=>v!==vS)||vS;
+}
+if(TTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
+function ttsSpeak(text,who,rate){
+  return new Promise(res=>{
+    if(!TTS){setTimeout(res,300+text.length*40/rate);return;}
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';const v=who==='S'?vS:vM;if(v)u.voice=v;
+    u.pitch=who==='S'?1.35:0.6;u.rate=rate;u.volume=1;
+    let done=false;const t=setTimeout(fin,3000+text.length*120/rate);
+    function fin(){if(done)return;done=true;clearTimeout(t);res();}
+    u.onend=fin;u.onerror=fin;
+    speechSynthesis.speak(u);
+  });
+}
+// ───────── 녹음 파일 연동: audio/{audioId}.mp3 가 있으면 파일, 없으면 TTS ─────────
+// 존재 여부는 fetch HEAD → (실패 시) Audio 로드 오류로 확인하고, 결과(Promise)를 audioId별로 캐시한다.
+const AUDIO_DIR='audio/';
+const audioCache=new Map();
+let curAudio=null; // 재생 중인 파일 {a,fin}
+function audioUrl(id){return AUDIO_DIR+encodeURIComponent(id)+'.mp3';}
+function probeByAudio(url){
+  return new Promise(res=>{
+    const a=new Audio();let done=false;
+    const fin=v=>{if(done)return;done=true;clearTimeout(t);a.oncanplaythrough=a.onloadedmetadata=a.onerror=null;try{a.removeAttribute('src');a.load();}catch(e){}res(v);};
+    const t=setTimeout(()=>fin(false),4000);
+    a.onloadedmetadata=a.oncanplaythrough=()=>fin(true);a.onerror=()=>fin(false);
+    a.preload='metadata';a.src=url;
+  });
+}
+function audioExists(id){
+  if(!id)return Promise.resolve(false);
+  if(audioCache.has(id))return audioCache.get(id);
+  const url=audioUrl(id);
+  const p=(async()=>{
+    try{
+      const r=await fetch(url,{method:'HEAD',cache:'no-cache'});
+      const ct=(r.headers.get('content-type')||'').toLowerCase();
+      if(r.ok)return !/text\/html/.test(ct); // SPA 서버가 404 대신 index.html을 주는 경우 제외
+      if(r.status===404||r.status===410)return false;
+    }catch(e){} // file:// 등 fetch 불가 → Audio로 확인
+    return probeByAudio(url);
+  })();
+  audioCache.set(id,p);
+  return p;
+}
+function preloadAudio(ids){for(const id of ids)if(id)audioExists(id);}
+function playFile(url,rate){
+  return new Promise(res=>{
+    const a=new Audio(url);let done=false,t=0;
+    const fin=ok=>{if(done)return;done=true;clearTimeout(t);a.onended=a.onerror=null;if(curAudio&&curAudio.a===a)curAudio=null;res(ok);};
+    curAudio={a,fin};
+    a.playbackRate=rate;a.onended=()=>fin(true);a.onerror=()=>fin(false);
+    a.onloadedmetadata=()=>{clearTimeout(t);t=setTimeout(()=>fin(true),(a.duration||10)*1000/rate+2000);};
+    t=setTimeout(()=>fin(false),8000);
+    const p=a.play();if(p&&p.catch)p.catch(()=>fin(false));
+  });
+}
+// 모든 음성 재생의 단일 진입점. who: 'S'(Sarah) | 'M'(Miller), opt.rate: 속도 배율(기본 S.rate)
+let hushGen=0;
+async function speakLine(text,who,audioId,opt){
+  const rate=Math.min(2,(opt&&opt.rate)||S.rate),gen=hushGen;
+  if(audioId&&await audioExists(audioId)){
+    if(gen!==hushGen)return;
+    const r=await playFile(audioUrl(audioId),rate);
+    if(r)return; // true: 재생 완료, 'stopped': hush()로 중단
+  }
+  if(gen!==hushGen)return;
+  return ttsSpeak(text,who,rate);
+}
+function hush(){
+  hushGen++;
+  if(TTS)speechSynthesis.cancel();
+  if(curAudio){const c=curAudio;curAudio=null;try{c.a.pause();}catch(e){}c.fin('stopped');}
+}
+
+// ───────── 음성 인식 ─────────
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micOK=!!SR;
+let rec=null,ans=null; // ans: 현재 응답 대기 상태
+
+// ───────── 세션 상태 ─────────
+let items=[],idx=0,tok=0,phase='idle',session=null;
+
+// 대화문 1개 = ① 듣기 → ② 따라하기(줄마다 2회) → ③ 암기(Sarah 역 → Miller 역 → 전체) → ④ 드릴 → ⑤ 응용 → ⑥ 대화
+const VOICE={sarah:'S',miller:'M'};
+const ROLE_NAME={sarah:'Sarah',miller:'Miller'};
+const cueOf=c=>{const m=String(c).match(/'(.+)'/);return m?m[1]:String(c);};
+function buildItems(dids){
+  const out=[];
+  for(const did of dids){
+    const D=dlgById(did);if(!D)continue;
+    const b={id:D.id,did:D.id,topic:D.topic};
+    const L=D.lines.map((l,i)=>({i,t:l.t,sp:l.sp,who:VOICE[l.sp],aid:`${D.id}-L${i}`}));
+    const ln=l=>({line:l.i,ans:l.t,who:l.who,aid:l.aid});
+    out.push({...b,stage:0,kind:'listen',ans:null});
+    L.forEach(l=>{
+      out.push({...b,stage:1,kind:'imitate',k:0,...ln(l),rate:1});
+      out.push({...b,stage:1,kind:'imitate',k:1,...ln(l),rate:FAST});
+    });
+    for(const role of ['sarah','miller']){
+      let ctx=[],first=true;
+      for(const l of L){
+        if(l.sp!==role){ctx.push(l.i);continue;}
+        out.push({...b,stage:2,kind:'role',role,first,ctx,...ln(l),max:2});
+        ctx=[];first=false;
+      }
+    }
+    L.forEach((l,j)=>out.push({...b,stage:2,kind:'final',first:j===0,...ln(l),max:1}));
+    (D.drills||[]).forEach((dr,di)=>{
+      const l=L[dr.line];
+      out.push({...b,stage:3,kind:'rep',di,k:0,...ln(l),m:l.t});
+      dr.o.forEach((o,k)=>out.push({...b,stage:3,kind:'sub',di,k,line:l.i,m:l.t,slot:dr.slot,cue:o.w,ans:l.t.replace(dr.slot,o.w),who:l.who,aid:`${D.id}-D${di}-R${k}`}));
+      dr.t.forEach(([c,a],k)=>out.push({...b,stage:3,kind:'trans',di,k,line:l.i,m:l.t,cmd:c,ans:a,who:l.who,aid:`${D.id}-D${di}-T${k}`}));
+    });
+    (D.adapt||[]).forEach((a,k)=>{
+      const l=L[a.line];
+      out.push({...b,stage:4,kind:'adapt',k,line:l.i,m:l.t,cmd:a.cue,cue:cueOf(a.cue),ans:a.ans,who:l.who,aid:`${D.id}-A${k}`,ctx:l.i>0?[l.i-1]:[]});
+    });
+    (D.qs||[]).forEach((q,k)=>out.push({...b,stage:5,kind:'comm',k,q,qaid:`${D.id}-Q${k}`,ans:null}));
+  }
+  return out.map(x=>({...x,log:[],result:null}));
+}
+// 세션에서 쓸 audioId 목록 (미리 존재 확인)
+function sessionAudioIds(list){
+  const ids=new Set();
+  for(const it of list){if(it.aid)ids.add(it.aid);if(it.qaid)ids.add(it.qaid);}
+  for(const did of new Set(list.map(it=>it.did))){const D=dlgById(did);if(D)D.lines.forEach((l,i)=>ids.add(`${D.id}-L${i}`));}
+  return [...ids];
+}
+// 녹음 파일 제작용 목록: 콘솔에서 audioManifest() → [{id,who,text}]
+function audioManifest(){
+  const out=[];
+  for(const D of DIALOGUES){
+    D.lines.forEach((l,i)=>out.push({id:`${D.id}-L${i}`,who:l.sp,text:l.t}));
+    (D.drills||[]).forEach((dr,di)=>{const sp=D.lines[dr.line].sp;
+      dr.o.forEach((o,k)=>out.push({id:`${D.id}-D${di}-R${k}`,who:sp,text:D.lines[dr.line].t.replace(dr.slot,o.w)}));
+      dr.t.forEach(([,a],k)=>out.push({id:`${D.id}-D${di}-T${k}`,who:sp,text:a}));});
+    (D.adapt||[]).forEach((a,k)=>out.push({id:`${D.id}-A${k}`,who:D.lines[a.line].sp,text:a.ans}));
+    (D.qs||[]).forEach((q,k)=>out.push({id:`${D.id}-Q${k}`,who:'miller',text:q}));
+  }
+  return out;
+}
+window.audioManifest=audioManifest;
+function hint(c){
+  const H={'Ask me.':'질문형으로','Make it negative.':'부정형으로','Make it past.':'과거형으로','Make it polite.':'더 공손하게','Make it a statement.':'평서문으로','Make it plural.':'복수(두 장)로','Make it a command.':'명령문으로','Make it positive.':'긍정형으로'};
+  if(H[c])return H[c];
+  const m=c.match(/^Use '(.+)'\.$/);
+  return m?`'${m[1]}'을(를) 써서`:'명령대로 바꿔서';
+}
+
+// ───────── 학습 기록 (localStorage "drill.v1") ─────────
+const STORE_KEY='drill.v1';
+function loadStore(){
+  try{
+    const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
+    if(d&&typeof d==='object'){
+      const obj=x=>(x&&typeof x==='object'&&!Array.isArray(x))?x:{};
+      return {...d,patterns:obj(d.patterns),dialogues:obj(d.dialogues),words:obj(d.words),sessions:Array.isArray(d.sessions)?d.sessions:[]};
+    }
+  }catch(e){}
+  return {patterns:{},dialogues:{},words:{},sessions:[]};
+}
+function saveStore(d){try{localStorage.setItem(STORE_KEY,JSON.stringify(d));return true;}catch(e){return false;}}
+function clearStore(){try{localStorage.removeItem(STORE_KEY);return true;}catch(e){return false;}}
+function seoulDay(d){
+  try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
+  catch(e){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10);}
+}
+// 연속 학습일: 오늘(서울) 또는 어제부터 거꾸로 이어진 학습일 수
+function calcStreak(sessions){
+  const days=new Set(sessions.map(x=>seoulDay(new Date(x.date))));
+  let d=new Date();
+  if(!days.has(seoulDay(d))){d=new Date(d.getTime()-864e5);if(!days.has(seoulDay(d)))return 0;}
+  let n=0;while(days.has(seoulDay(d))){n++;d=new Date(d.getTime()-864e5);}
+  return n;
+}
+// 대화문 기록: {seen, recallRate(최근 대화 암기율), box, lastSeen} — 없는 필드는 기본값
+function dlgRec(st,id){const r=st.dialogues[id]||{};return {seen:r.seen||0,recallRate:typeof r.recallRate==='number'?r.recallRate:null,box:r.box||1,lastSeen:r.lastSeen||null,...r,box:r.box||1};}
+// 대화문 하나의 문항이 끝나면 기록 갱신. 대화 암기율 = 전체 암기(final) 줄별 첫 시도 정답 비율
+// 80% 이상 box+1, 미만 box=1. 전체 암기를 끝내지 못했으면 box는 그대로. 복습 세션은 기록하지 않음.
+function commitDialogue(id){
+  if(!session||session.review||session.committed.has(id))return;
+  const all=items.filter(it=>it.id===id&&it.kind!=='listen'),its=all.filter(it=>it.result||it.log.length);
+  if(!its.length)return;
+  session.committed.add(id);
+  const fin=all.filter(it=>it.kind==='final'),finDone=fin.length>0&&fin.every(it=>it.log.length);
+  const st=loadStore(),now=new Date().toISOString(),r=dlgRec(st,id);
+  r.seen++;r.lastSeen=now;
+  if(finDone){
+    const lines=fin.map(it=>!!it.log[0].ok),rate=lines.filter(Boolean).length/lines.length;
+    r.recallRate=rate;r.lastLines=lines;r.box=rate>=0.8?Math.min(5,r.box+1):1;
+    session.recall.push({id,rate});
+    if(rate<0.8)session.weak.push(id);
+    if(r.box>=4&&!r.masteredAt){r.masteredAt=now;session.mastered.push(id);}
+  }
+  st.dialogues[id]=r;saveStore(st);
+}
+// (구) 패턴 하나의 문항이 끝나면 기록 갱신 — 새 교육과정에서는 호출하지 않음(보존)
+function commitPattern(id){
+  if(!session||session.review||session.committed.has(id))return;
+  const all=items.filter(it=>it.id===id),its=all.filter(it=>it.result||it.log.length);
+  if(!its.length)return;
+  session.committed.add(id);
+  const allOk=its.every(it=>it.log[0]&&it.log[0].ok),complete=its.length===all.length;
+  const st=loadStore(),now=new Date().toISOString();
+  const r=st.patterns[id]||{seen:0,firstTryOk:0,lastSeen:null,box:1};
+  r.seen++;r.lastSeen=now;
+  if(allOk&&complete){r.firstTryOk++;r.box=Math.min(5,(r.box||1)+1);}
+  else if(!allOk){r.box=1;session.weak.push(id);}
+  if(r.box>=4&&!r.masteredAt){r.masteredAt=now;session.mastered.push(id);}
+  st.patterns[id]=r;saveStore(st);
+}
+function saveSession(answered,firstTryOk){
+  const st=loadStore();
+  const now=new Date().toISOString(),dids=[...new Set(items.map(it=>it.did))];
+  const missed=Object.entries(session.missed).map(([w,m])=>({w,n:m.n,did:m.did}));
+  const x={date:now,topic:session.topic,answered,firstTryOk,ids:dids,dids,review:!!session.review,missed:missed.map(m=>m.w)};
+  if(session.recall.length){x.recall=session.recall;x.recallAvg=session.recall.reduce((a,b)=>a+b.rate,0)/session.recall.length;}
+  st.sessions.push(x);
+  st.sessions=st.sessions.slice(-100);
+  for(const m of missed){const w=st.words[m.w]||{miss:0};w.miss+=m.n;w.last=now;w.did=m.did;st.words[m.w]=w;}
+  saveStore(st);
+}
+
+// ───────── 화면 전환 ─────────
+function show(id){for(const s of ['home','drill','report','stats'])$(s).classList.toggle('hidden',s!==id);window.scrollTo(0,0);}
+
+// ───────── 홈 ─────────
+function seg(el,opts,cur,on){
+  el.innerHTML='';
+  for(const [val,label] of opts){
+    const b=document.createElement('button');b.type='button';b.textContent=label;b.className=val===cur?'on':'';
+    b.onclick=()=>{on(val);};el.appendChild(b);
+  }
+}
+function renderHome(){
+  if(!TOPIC_NAME[S.topic])S.topic='daily';
+  seg($('topicSeg'),Object.keys(TOPIC_NAME).map(k=>[k,TOPIC_NAME[k]]),S.topic,v=>{S.topic=v;save();renderHome();});
+  seg($('rateSeg'),[[1,'1.0x'],[1.25,'1.25x'],[1.4,'1.4x'],[1.6,'1.6x']],S.rate,v=>{S.rate=v;save();renderHome();});
+  seg($('limitSeg'),[[15,'15초'],[10,'10초'],[6,'6초'],[0,'무제한']],S.limit,v=>{S.limit=v;save();renderHome();});
+  $('blindChk').checked=!!S.blind;
+  if(![1,2,3].includes(S.dcount))S.dcount=1;
+  seg($('countSeg'),[[1,'1개'],[2,'2개'],[3,'3개']],S.dcount,v=>{S.dcount=v;save();renderHome();});
+  const st=loadStore(),list=DIALOGUES.filter(d=>d.topic===S.topic);
+  const seen=list.filter(d=>st.dialogues[d.id]&&st.dialogues[d.id].seen).length,mast=list.filter(d=>dlgRec(st,d.id).box>=4).length;
+  $('topicProg').textContent=`${TOPIC_NAME[S.topic]}: 대화문 ${list.length}개 중 ${seen}개 학습 · ${mast}개 마스터 — 안 본 대화문과 약한 대화문 위주로 자동 선택됩니다.`;
+  estimate();renderHist();
+}
+function estimate(){
+  const n=S.dcount,q=buildItems(DIALOGUES.filter(d=>d.topic===S.topic).slice(0,n).map(d=>d.id)).filter(it=>it.kind!=='listen').length;
+  $('estimate').textContent=`대화문 ${n}개 · 문항 약 ${q}개 · 약 ${Math.round(q*0.35)||1}분`;
+  $('startBtn').disabled=false;
+}
+// 가중치: 안 봄 5 / box1 4 / box2 3 / box3 2 / box4~5 1, 오래 안 본 패턴 +1~+3, 직전 세션 패턴 ×0.5
+function patternWeight(id,rec,prevIds,now){
+  let w;
+  if(!rec||!rec.seen)w=5;
+  else{
+    const b=rec.box||1;w=b<=1?4:b===2?3:b===3?2:1;
+    const days=rec.lastSeen?(now-Date.parse(rec.lastSeen))/864e5:0;
+    w+=days>=10?3:days>=5?2:days>=2?1:0;
+  }
+  if(prevIds.has(id))w/=2;
+  return w;
+}
+// 대화문 선택: 같은 가중치를 대화문 id 단위로 (직전 세션 대화문 ×0.5)
+function pickDialogues(topic,count){
+  const st=loadStore(),now=Date.now();
+  const last=st.sessions.filter(x=>!x.review&&Array.isArray(x.dids)).slice(-1)[0];
+  const prev=new Set((last&&last.dids)||[]);
+  const pool=DIALOGUES.filter(d=>d.topic===topic).map(d=>({id:d.id,w:patternWeight(d.id,st.dialogues[d.id],prev,now)}));
+  const out=[];
+  while(out.length<count&&pool.length){
+    const total=pool.reduce((a,x)=>a+x.w,0);
+    let r=Math.random()*total,j=0;
+    while(j<pool.length-1&&(r-=pool[j].w)>=0)j++;
+    out.push(pool.splice(j,1)[0].id);
+  }
+  return out;
+}
+// (구) 패턴 선택 — 새 교육과정에서는 호출하지 않음(보존)
+function pickPatterns(topic,count){
+  const st=loadStore(),now=Date.now();
+  const last=st.sessions.filter(x=>!x.review).slice(-1)[0];
+  const prev=new Set((last&&last.ids)||[]);
+  const pool=DATA[topic].p.map((p,i)=>({i,w:patternWeight(p.id,st.patterns[p.id],prev,now)}));
+  const out=[];
+  while(out.length<count&&pool.length){
+    const total=pool.reduce((a,x)=>a+x.w,0);
+    let r=Math.random()*total,j=0;
+    while(j<pool.length-1&&(r-=pool[j].w)>=0)j++;
+    out.push(pool.splice(j,1)[0].i);
+  }
+  return out;
+}
+function renderHist(){
+  const h=loadStore().sessions.slice(-5).reverse();
+  $('histCard').classList.toggle('hidden',!h.length);
+  $('hist').innerHTML=h.map(r=>{
+    const d=new Date(r.date),acc=r.answered?Math.round(r.firstTryOk/r.answered*100):0;
+    const tm=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+    const rc=typeof r.recallAvg==='number'?` · 대화 암기율 ${Math.round(r.recallAvg*100)}%`:'';
+    return `<li>${esc(tm)} · ${esc(TOPIC_NAME[r.topic]||r.topic)}${r.review?' (복습)':''} · ${r.answered}문항 · 첫 시도 ${acc}%${rc}</li>`;
+  }).join('');
+}
+$('blindChk').onchange=e=>{S.blind=e.target.checked;save();};
+(function envCheck(){
+  const w=[];
+  if(!TTS)w.push('이 브라우저는 음성 합성을 지원하지 않아 소리가 나오지 않습니다.');
+  if(!SR)w.push('이 브라우저는 음성 인식을 지원하지 않습니다. 영어 입력창으로 답하세요. (Chrome·Edge·Safari 권장)');
+  else if(!window.isSecureContext)w.push('음성 인식은 https 또는 localhost에서만 동작합니다. 지금은 영어 입력창을 쓰세요.');
+  if(w.length){$('envWarn').innerHTML=w.map(esc).join('<br>');$('envWarn').classList.remove('hidden');}
+  if(SR&&!window.isSecureContext)micOK=false;
+})();
+
+$('startBtn').onclick=()=>{
+  const dids=pickDialogues(S.topic,S.dcount);
+  if(!dids.length)return;
+  if(TTS){hush();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);} // iOS 잠금 해제
+  startSession(buildItems(dids),TOPIC_NAME[S.topic],{topic:S.topic});
+};
+function startSession(list,label,opt){
+  opt=opt||{};
+  items=list;idx=0;session={label,start:Date.now(),topic:opt.topic||(list[0]&&list[0].topic),review:!!opt.review,committed:new Set(),mastered:[],weak:[],recall:[],missed:{}};
+  preloadAudio(sessionAudioIds(list));
+  wakeOn();
+  $('steps').innerHTML=STAGES.map(x=>`<span>${x}</span>`).join('');
+  document.body.classList.toggle('blind',!!S.blind);
+  show('drill');runItem();
+}
+
+// ───────── 화면 꺼짐 방지: 훈련 중에만 (미지원·실패 시 조용히 무시) ─────────
+let wakeLock=null,wakeWant=false,wakeBusy=false; // wakeWant: 훈련 중
+function wakeTag(){$('wakeTag').classList.toggle('hidden',!wakeLock);}
+async function wakeOn(){
+  wakeWant=true;
+  if(wakeLock||wakeBusy||document.visibilityState!=='visible')return;
+  wakeBusy=true;
+  try{
+    const l=await navigator.wakeLock.request('screen');
+    if(!wakeWant){l.release().catch(()=>{});}
+    else{wakeLock=l;l.addEventListener('release',()=>{if(wakeLock===l){wakeLock=null;wakeTag();}});}
+  }catch(e){}
+  wakeBusy=false;wakeTag();
+}
+function wakeOff(){
+  wakeWant=false;const l=wakeLock;wakeLock=null;wakeTag();
+  if(l){try{l.release().catch(()=>{});}catch(e){}}
+}
+document.addEventListener('visibilitychange',()=>{if(wakeWant&&document.visibilityState==='visible')wakeOn();});
+
+// ───────── 블라인드: 숨김 상태에서는 실제 문장을 DOM에 넣지 않음 ─────────
+const LOCK='🔒 듣고 답하세요';
+let secrets=[],revealed=false;
+const isBlind=()=>document.body.classList.contains('blind');
+function paintSecret(x){x.el.innerHTML=(x.force||(!x.hide&&(!isBlind()||revealed)))?x.html:`<span class="lock">${esc(x.lock)}</span>`;}
+function secret(el,html,opt){const x={el,html,force:!!(opt&&opt.force),hide:!!(opt&&opt.hide),lock:(opt&&opt.lock)||LOCK};secrets.push(x);paintSecret(x);return x;}
+function paintSecrets(){secrets.forEach(paintSecret);}
+function lenClass(t){return t.length>80?' xlong':t.length>52?' long':'';}
+
+// ───────── 드릴 진행 ─────────
+const chat=$('chat');
+const HIDE_LOCK='🔒 외워서 말하세요';
+// opt: {aid, rate, secret(블라인드 규칙), hide(항상 숨김)}
+function addLine(who,text,opt){
+  opt=opt||{};
+  const d=document.createElement('div');d.className='line '+(who==='S'?'s':'m');
+  d.innerHTML=`<span class="who">${who==='S'?'Capt. Sarah':'Sgt. Miller'}</span><span class="txt"></span>`;
+  const t=d.querySelector('.txt');
+  if(opt.secret||opt.hide)secret(t,esc(text),{hide:!!opt.hide,lock:opt.hide?'🔒':LOCK});else t.textContent=text;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+async function say(who,text,tk,opt){
+  if(tk!==tok)return;
+  const d=addLine(who,text,opt);d.classList.add('speaking');
+  await speakLine(text,who,opt&&opt.aid,opt);d.classList.remove('speaking');
+}
+const hidden=it=>it.kind==='listen'||it.kind==='role'||it.kind==='final';
+// 대화 줄 i를 화자 목소리로
+function lineStep(it,i,opt){const D=dlgById(it.did),l=D.lines[i];return [VOICE[l.sp],l.t,{aid:`${D.id}-L${i}`,secret:true,hide:hidden(it),...(opt||{})}];}
+function modelStep(it){return [it.who||'S',it.ans,{aid:it.aid,secret:true,hide:hidden(it),rate:S.rate*(it.rate||1)}];}
+function posOf(it){const g=items.filter(x=>x.did===it.did&&x.kind===it.kind&&x.role===it.role);return [g.indexOf(it)+1,g.length];}
+function renderItem(){
+  const it=items[idx],D=dlgById(it.did);
+  const dids=[...new Set(items.map(x=>x.did))];
+  $('meta').innerHTML=`<b>${esc(TOPIC_NAME[it.topic]||it.topic)}</b> · 대화문 ${dids.indexOf(it.did)+1}/${dids.length}<br>문항 ${idx+1}/${items.length}`;
+  $('progBar').style.width=(idx/items.length*100)+'%';
+  [...$('steps').children].forEach((s,i)=>{s.className=i===it.stage?'cur':i<it.stage?'done':'';});
+  const [p,n]=posOf(it),pn=`(${p}/${n})`;
+  // 실제 문장은 변수(qHTML)에만 두고, DOM에는 secret()이 상태에 따라 넣는다
+  let task='',qText=it.ans||'',qHTML=esc(it.ans||''),pre='',sec={};
+  if(it.kind==='listen'){task='Listen';qText='Listen';qHTML='🎧 Listen';sec={force:true};}
+  else if(it.kind==='imitate'){task=it.k===0?`듣고 바로 따라 말하세요 · 줄 ${it.line+1}/${D.lines.length}`:`더 빠르게 따라 말하세요 · 줄 ${it.line+1}/${D.lines.length}`;}
+  else if(it.kind==='role'){task=`역할 연기 — 당신은 ${ROLE_NAME[it.role]} ${pn}`;sec={hide:true,lock:HIDE_LOCK};}
+  else if(it.kind==='final'){task=`대본 없이 전체 대화 · 줄 ${it.line+1}/${D.lines.length}`;sec={hide:true,lock:HIDE_LOCK};}
+  else if(it.kind==='rep'){task='반복 — 듣고 따라 말하세요';}
+  else if(it.kind==='sub'){task=`큐로 바꿔 말하세요 ${pn}`;qText=it.m;qHTML=esc(it.m).replace(esc(it.slot),`<mark>${esc(it.slot)}</mark>`);pre=`<div style="margin-bottom:8px">큐: <span class="cue">${esc(it.cue)}</span></div>`;}
+  else if(it.kind==='trans'){task=`${hint(it.cmd)} 바꿔 말하세요 ${pn}`;qText=it.m;qHTML=esc(it.m);pre=`<div style="margin-bottom:8px">명령: <span class="cue">${esc(it.cmd)}</span></div>`;}
+  else if(it.kind==='adapt'){task=`새 큐로 해당 줄을 바꿔 말하세요 ${pn}`;qText=it.m;qHTML=esc(it.m);pre=`<div style="margin-bottom:8px">큐: <span class="cue">${esc(it.cmd)}</span></div>`;}
+  else if(it.kind==='comm'){task=`질문에 자유롭게 영어로 답하세요 (${APP_MIN_WORDS}단어 이상) ${pn}`;qText=it.q;qHTML=esc(it.q);}
+  secrets=[];revealed=false;
+  $('taskTxt').textContent=task;
+  $('taskBody').innerHTML=`${pre}<div class="model${lenClass(qText)}" id="qq"></div>`;
+  secret($('qq'),qHTML,sec);
+  updatePill();
+  chat.innerHTML='';$('fb').innerHTML='';$('heard').textContent='';$('typeIn').value='';
+  $('blHint').classList.toggle('hidden',!document.body.classList.contains('blind')||hidden(it));
+  setTimer(null);
+}
+function updatePill(){
+  const it=items[idx];if(!it)return;
+  $('tryPill').textContent=it.kind==='listen'?'듣기':it.echo?'따라 말하기':`시도 ${Math.min(it.log.length+1,it.max||MAX_TRIES)}/${it.max||MAX_TRIES}`;
+}
+// 문항 시작(또는 다시 듣기) 때 재생할 순서: [who, text, opt]
+function promptSteps(it,replay){
+  const M=t=>['M',t,{}],s=[];
+  if(it.echo)return [M('Listen.'),modelStep(it),M('Repeat.')];
+  switch(it.kind){
+    case 'listen':{
+      if(!replay)s.push(M('Listen to the dialogue.'));
+      dlgById(it.did).lines.forEach((l,i)=>s.push(lineStep(it,i)));
+      return s;}
+    case 'imitate':
+      if(!replay){if(it.k===0&&it.line===0)s.push(M('Listen and repeat.'));else if(it.k===1)s.push(M('Faster.'));}
+      s.push(modelStep(it));return s;
+    case 'role':
+      if(it.first&&!replay)s.push(M(`Role play. You are ${ROLE_NAME[it.role]}.`));
+      it.ctx.forEach(i=>s.push(lineStep(it,i)));
+      if(replay&&!it.ctx.length)s.push(M('Your line.'));
+      return s;
+    case 'final':
+      if(it.first&&!replay)s.push(M('Now the whole dialogue. No script. Begin.'));
+      else if(replay)s.push(M(`Line ${it.line+1}.`));
+      return s;
+    case 'rep':
+      if(!replay)s.push(M('Repetition drill.'));
+      s.push(modelStep(it));return s;
+    case 'sub':
+      if(it.k===0&&!replay)s.push(M('Substitution drill.'));
+      if(it.k===0||replay)s.push(lineStep(it,it.line));
+      s.push(M(it.cue+'.'));return s;
+    case 'trans':
+      if(it.k===0&&!replay)s.push(M('Transformation drill.'));
+      s.push(lineStep(it,it.line),M(it.cmd));return s;
+    case 'adapt':
+      if(it.k===0&&!replay)s.push(M('Now change the dialogue.'));
+      it.ctx.forEach(i=>s.push(lineStep(it,i)));
+      s.push(M(it.cmd));return s;
+    case 'comm':
+      if(it.k===0&&!replay)s.push(M('Free conversation.'));
+      s.push(['M',it.q,{aid:it.qaid,secret:true}]);return s;
+  }
+  return s;
+}
+async function playSteps(steps,tk){for(const [w,t,o] of steps){await say(w,t,tk,o);if(tk!==tok)return false;}return true;}
+async function runItem(replay){
+  const tk=++tok;stopAnswer();hush();
+  if(idx>=items.length){finish();return;}
+  const it=items[idx];
+  if(!replay)renderItem();else{chat.innerHTML='';$('heard').textContent='';}
+  phase='prompt';setMic('speak');
+  if(!await playSteps(promptSteps(it,replay),tk))return;
+  if(it.kind==='listen'){
+    it.result='heard';
+    await wait(900);if(tk===tok)next();
+    return;
+  }
+  await wait(it.kind==='final'&&!it.first?250:650);if(tk!==tok)return;
+  phase='answer';startAnswer();
+}
+function next(){
+  const cur=items[idx];
+  if(cur&&(idx+1>=items.length||items[idx+1].id!==cur.id))commitDialogue(cur.id);
+  idx++;if(idx>=items.length)finish();else runItem();
+}
+
+// ───────── 응답 대기 / 타이머 / 인식 ─────────
+function setMic(st,msg){
+  const b=$('micBtn'),t=$('micSt');b.classList.toggle('listen',st==='listen');
+  const M={speak:'🔊 듣는 중… (교관/원어민 말하는 중)',listen:'🎙 말하세요 — 끝나면 자동 채점',idle:'마이크 버튼을 눌러 답하세요',typing:'⌨️ 입력 중 — 타이머 일시정지',nomic:'⌨️ 아래 입력창에 영어로 답하세요',feedback:''};
+  t.textContent=msg||M[st]||'';
+  b.disabled=st==='speak'||st==='feedback';
+}
+function setTimer(frac,secs){
+  const bar=$('tbar');
+  if(frac===null){bar.classList.add('off');bar.classList.remove('low');$('tfill').style.width='100%';$('tleft').textContent=S.limit?`제한 ${S.limit}초`:'시간 제한 없음';$('tnote').textContent='';return;}
+  bar.classList.remove('off');bar.classList.toggle('low',frac<0.3);
+  $('tfill').style.width=(Math.max(0,frac)*100)+'%';
+  $('tleft').textContent=secs!=null?`남은 시간 ${secs.toFixed(1)}초`:'';
+}
+function startAnswer(){
+  stopAnswer();
+  ans={tk:tok,interim:'',paused:false,end:S.limit?performance.now()+S.limit*1000:0,raf:0,left:S.limit*1000};
+  $('heard').textContent='';updatePill();
+  if(S.limit)tick();else setTimer(null);
+  if(micOK)startRec();else setMic('nomic');
+}
+function tick(){
+  if(!ans||ans.paused)return;
+  const left=ans.end-performance.now();ans.left=left;
+  setTimer(left/(S.limit*1000),Math.max(0,left/1000));
+  if(left<=0){const said=ans.interim;evaluate(said?[said]:[],'timeout');return;}
+  ans.raf=requestAnimationFrame(tick);
+}
+function pauseAnswer(){
+  if(!ans||ans.paused)return;
+  ans.paused=true;cancelAnimationFrame(ans.raf);killRec();
+  $('tnote').textContent='일시정지';setMic('typing');
+}
+function resumeAnswer(){
+  if(!ans||!ans.paused)return;
+  ans.paused=false;$('tnote').textContent='';
+  if(S.limit){ans.end=performance.now()+Math.max(ans.left,1500);tick();}
+  if(micOK)startRec();else setMic('nomic');
+}
+let recWatch=0; // 마이크 감시 interval
+function dropRec(){ // 이전 인식 인스턴스: 핸들러 해제 후 abort
+  if(!rec)return;const r=rec;rec=null;
+  r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort();}catch(e){}
+}
+function killRec(){
+  if(recWatch){clearInterval(recWatch);recWatch=0;}
+  dropRec();
+}
+function stopAnswer(){
+  if(ans){cancelAnimationFrame(ans.raf);ans=null;}
+  killRec();
+}
+function startRec(){
+  if(!ans||!micOK)return;
+  killRec();
+  const a=ans;let fails=0,state='connecting',since=Date.now();
+  const setState=(st,msg)=>{state=st;since=Date.now();setMic(st==='listening'?'listen':'idle',msg);};
+  // 내 차례가 계속되는 동안만: 현재 인스턴스 · 같은 응답 회차 · 응답 대기 중(일시정지 아님) · 마이크 사용 가능
+  const turnOn=()=>ans===a&&phase==='answer'&&!a.paused&&micOK;
+  const alive=r=>rec===r&&turnOn();
+  function giveUp(){
+    killRec();
+    const msg='마이크가 계속 꺼져요. 아래 입력창을 사용하세요.';
+    $('heard').textContent=msg;setMic('idle',msg);
+  }
+  function open(){
+    dropRec();
+    let r;try{r=new SR();}catch(e){micOK=false;killRec();setMic('nomic');return;}
+    rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+    r.onstart=()=>{if(rec===r)setState('listening','🎙️ 듣는 중 — 영어로 말하세요');};
+    r.onresult=e=>{
+      if(rec!==r||ans!==a)return;
+      fails=0;
+      const res=[...e.results],text=res.map(x=>x[0].transcript).join(' ').trim();
+      a.interim=text;$('heard').textContent=text;
+      if(res.length&&res[res.length-1].isFinal){
+        const alts=res.length===1?[...res[0]].map(x=>x.transcript):[text];
+        evaluate(alts,'voice');
+      }
+    };
+    r.onerror=e=>{
+      if(rec!==r)return;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+        micOK=false;killRec();setMic('nomic','🚫 마이크를 쓸 수 없습니다 — 아래 입력창에 영어로 답하세요');
+      }else if(e.error!=='no-speech'&&e.error!=='aborted'){
+        setState('error',`마이크 오류: ${e.error} (자동 재시도)`);
+      }
+    };
+    r.onend=()=>{
+      if(!alive(r))return;
+      if(a.interim){rec=null;evaluate([a.interim],'voice');return;}
+      fails++;
+      if(fails>12){giveUp();return;}
+      setState('reconnect',`마이크 재연결 중… (${fails})`);
+      setTimeout(()=>{if(alive(r))open();},fails<=2?250:800);
+    };
+    setState('connecting','마이크 켜는 중…');
+    try{r.start();}
+    catch(e){
+      setState('startfail','마이크 시작 실패 — 재시도 중…');
+      setTimeout(()=>{
+        if(!alive(r))return;
+        fails++;
+        if(fails>12)giveUp();else open();
+      },400);
+    }
+  }
+  // 감시: 재연결/시작 실패/켜는 중/오류 상태로 2.5초 넘게 머물면 강제로 다시 연다
+  recWatch=setInterval(()=>{
+    if(!turnOn()){clearInterval(recWatch);recWatch=0;return;}
+    if(['reconnect','startfail','connecting','error'].includes(state)&&Date.now()-since>=2500)open();
+  },2500);
+  open();
+}
+let actx=null;
+function beep(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.frequency.value=880;g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.16);
+  }catch(e){}
+}
+
+// ───────── 채점 / 피드백 ─────────
+function diffHTML(exp,said){
+  const a=norm(exp),b=norm(said),[A,B]=lcsMark(a,b);
+  const e=a.map((w,i)=>A[i]?`<span class="hit">${esc(w)}</span>`:`<span class="miss">${esc(w)}</span>`).join(' ');
+  const s=b.length?b.map((w,i)=>B[i]?esc(w):`<span class="extra">${esc(w)}</span>`).join(' '):'(응답 없음)';
+  return `<div class="d">정답: ${e}</div><div class="d">내 답: ${s}</div>`;
+}
+// 틀린 단어 수집(단어장): 정답에서 빠진 내용어
+const STOP=new Set('a an the to of in on at for and or but is am are was were be been do does did not i you he she it we they me my your his her our their this that these those there here can could will would should shall may have has had just so too very some any with from by as if then please yes no okay oh how what where when why who which'.split(' '));
+function noteMissed(it,said){
+  if(!session||!it.ans||it.kind==='comm')return;
+  const a=norm(it.ans),[A]=lcsMark(a,norm(said||''));
+  a.forEach((w,i)=>{if(!A[i]&&w.length>2&&!STOP.has(w)){const m=session.missed[w]||(session.missed[w]={n:0,did:it.did});m.n++;}});
+}
+const REACT_LIKE=['Me too.','Nice.','I see.'],REACT=['I see.','Interesting.','That makes sense.','Good to know.'];
+function reaction(said){return pick(/\b(i|we) (really )?(like|love|enjoy|usually|always|often)\b/i.test(said||'')?REACT_LIKE:REACT);}
+async function evaluate(alts,reason){
+  if(phase!=='prompt'&&phase!=='answer')return;
+  stopAnswer();hush();
+  const tk=++tok;phase='feedback';setMic('feedback');setTimer(null);
+  const it=items[idx],r=judge(it,alts),fb=$('fb');
+  if(reason==='timeout'&&!r.said)r.why='시간 초과';
+  $('heard').textContent=r.said?`“${r.said}”`:'';
+  const pct=r.score!=null?` · 일치율 ${Math.round(r.score*100)}%`:'';
+  const memo=hidden(it);
+  // 암기: 2회 실패 뒤 모델 듣고 따라 말하기 → 결과와 상관없이 다음 줄
+  if(it.echo){
+    it.echo=false;it.echoOk=r.ok;
+    fb.innerHTML=`<div class="fb ${r.ok?'ok':'bad'}"><div class="t">${r.ok?'✅ 따라 말하기 성공':'❌ 따라 말하기'}${pct}</div></div>`;
+    await say('M',r.ok?'Good.':'Moving on.',tk);
+    await wait(300);if(tk===tok)next();
+    return;
+  }
+  it.log.push({said:r.said,score:r.score,ok:r.ok,why:r.why||''});
+  if(!r.ok)noteMissed(it,r.said);
+  if(r.ok){
+    it.result=it.log.length===1?'first':'retry';
+    fb.innerHTML=`<div class="fb ok"><div class="t">✅ 정답${pct}${it.kind==='comm'?` · ${r.words}단어`:''}</div></div>`;
+    if(it.kind==='comm')await say('S',reaction(r.said),tk);
+    else if(!memo)await say('M',pick(['Good.','Correct.','Outstanding.','Well done.']),tk);
+    await wait(memo?150:350);if(tk===tok)next();
+    return;
+  }
+  let why=r.why||'';
+  if(!why){
+    if(!r.said)why='응답 없음';
+    else if(it.kind==='comm')why=!r.en?'영어로 답하세요':`${APP_MIN_WORDS}단어 이상으로 답하세요 (${r.words}단어)`;
+    else if(!r.cueOK)why=`큐 “${it.cue}”가 들어가지 않았어요`;
+    else why='일치율 85% 미만';
+  }
+  const last=it.log.length>=(it.max||MAX_TRIES);
+  const head=last?(it.kind==='role'?'오답 — 모델 문장을 듣고 따라 말하세요':'오답 — 다음 문항으로'):'오답';
+  const showDiff=!memo&&it.kind!=='comm'&&r.said;
+  fb.innerHTML=`<div class="fb bad"><div class="t">❌ ${head}${pct}</div><div class="d">${esc(why)}</div>${showDiff?diffHTML(it.ans,r.said):''}</div>`+
+    (it.kind!=='comm'&&!memo?`<div class="ansbox" id="tip"><small>정답</small><span id="re"></span></div>`:'');
+  if($('re'))secret($('re'),esc(it.ans),{force:last});
+  if(!last){
+    updatePill();
+    if(it.kind==='role'){
+      await say('M',reason==='timeout'?'Time. Again.':'Negative. Again.',tk);
+      if(!await playSteps(it.ctx.map(i=>lineStep(it,i)),tk))return;
+    }else if(it.kind==='comm'){
+      await say('M',reason==='timeout'?'Time. Answer in English.':'Full sentence, in English.',tk);
+      await say('M',it.q,tk,{aid:it.qaid,secret:true});
+    }else{
+      await say('M',reason==='timeout'?'Time. Listen.':'Negative. Listen.',tk);
+      if(!await playSteps([modelStep(it)],tk))return;
+      await say('M','Again.',tk);
+    }
+    if(tk!==tok)return;
+    await wait(650);if(tk!==tok)return;
+    phase='answer';startAnswer();
+    return;
+  }
+  it.result='fail';
+  if(it.kind==='role'){
+    it.echo=true;updatePill();
+    if(!await playSteps(promptSteps(it),tk))return;
+    await wait(500);if(tk!==tok)return;
+    phase='answer';startAnswer();
+    return;
+  }
+  if(it.kind==='final'){if(!await playSteps([modelStep(it)],tk))return;await wait(400);}
+  else if(it.kind==='comm'){await say('M','Moving on.',tk);await wait(400);}
+  else{await say('M','Moving on. Listen.',tk);if(!await playSteps([modelStep(it)],tk))return;await wait(1500);}
+  if(tk===tok)next();
+}
+
+// ───────── 컨트롤 ─────────
+$('micBtn').onclick=()=>{
+  if(!micOK){$('typeIn').focus();return;}
+  if(phase!=='answer')return;
+  if(!ans){startAnswer();return;}
+  if(ans.paused){resumeAnswer();return;}
+  if(rec){try{rec.stop();}catch(e){}setMic('listen','처리 중…');}
+  else startRec();
+};
+$('replayBtn').onclick=()=>{if(phase==='idle'||phase==='done'||idx>=items.length)return;$('fb').innerHTML='';runItem(true);};
+const listening=()=>items[idx]&&items[idx].kind==='listen'&&phase!=='done';
+$('micResetBtn').onclick=()=>{
+  if(listening())return;
+  if(!SR||!window.isSecureContext){setMic('nomic','🚫 이 환경에서는 음성 인식을 쓸 수 없습니다 — 아래 입력창을 사용하세요');return;}
+  micOK=true;killRec();hush();
+  if(phase==='prompt'){++tok;phase='answer';}
+  setTimeout(()=>{
+    if(phase!=='answer')return;
+    beep();
+    if(!ans)startAnswer();else if(ans.paused)resumeAnswer();else startRec();
+  },300);
+};
+$('reansBtn').onclick=()=>{
+  if(listening())return;
+  if(phase==='prompt'){++tok;hush();phase='answer';startAnswer();return;}
+  if(phase==='answer'){$('fb').innerHTML='';startAnswer();}
+};
+$('skipBtn').onclick=()=>{
+  if(phase==='idle'||phase==='done'||idx>=items.length)return;
+  ++tok;stopAnswer();hush();
+  const it=items[idx];if(!it.result)it.result='skip';
+  next();
+};
+$('quitBtn').onclick=()=>{if(confirm('훈련을 종료하고 리포트를 볼까요?'))finish();};
+$('blindBtn').onclick=()=>{document.body.classList.toggle('blind');revealed=false;paintSecrets();$('blHint').classList.toggle('hidden',!isBlind());};
+document.addEventListener('click',e=>{if(isBlind()&&e.target.closest('#card, #tip')){revealed=!revealed;paintSecrets();}});
+$('typeIn').addEventListener('focus',()=>{if(phase==='answer')pauseAnswer();});
+$('typeIn').addEventListener('blur',()=>{setTimeout(()=>{if(phase==='answer'&&!$('typeIn').value.trim()&&document.activeElement!==$('typeIn'))resumeAnswer();},150);});
+$('typer').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('typeIn').value.trim();if(!v)return;
+  if(phase!=='prompt'&&phase!=='answer'||listening())return;
+  $('typeIn').value='';evaluate([v],'text');
+};
+
+// ───────── 리포트 ─────────
+function itemLabel(it){
+  const D=dlgById(it.did);
+  switch(it.kind){
+    case 'imitate':return `${STAGES[1]} · 줄 ${it.line+1}${it.k?' · 빠르게':''}`;
+    case 'role':return `${STAGES[2]} · ${ROLE_NAME[it.role]} 역 · 줄 ${it.line+1}${it.echoOk!=null?` · 따라 말하기 ${it.echoOk?'✓':'✗'}`:''}`;
+    case 'final':return `${STAGES[2]} · 전체 암기 · 줄 ${it.line+1}`;
+    case 'rep':return `${STAGES[3]} · 반복`;
+    case 'sub':{const o=D&&D.drills[it.di]&&D.drills[it.di].o[it.k];return `${STAGES[3]} · 대체 · ${it.cue}${o&&o.k?` (${o.k})`:''}`;}
+    case 'trans':return `${STAGES[3]} · 변형 · ${it.cmd}`;
+    case 'adapt':return `${STAGES[4]} · ${it.cmd}`;
+    case 'comm':return `${STAGES[5]} · ${it.q}`;
+  }
+  return '';
+}
+function finish(){
+  ++tok;stopAnswer();hush();phase='done';wakeOff();
+  const done=items.filter((it,i)=>it.kind!=='listen'&&(i<idx||it.log.length||it.result));
+  done.forEach(it=>{if(!it.result)it.result='skip';});
+  const n=done.length,first=done.filter(it=>it.log[0]&&it.log[0].ok).length;
+  [...new Set(done.map(it=>it.id))].forEach(commitDialogue);
+  if(n)saveSession(n,first);
+  const acc=n?Math.round(first/n*100):0;
+  const cnt=k=>done.filter(it=>it.result===k).length;
+  $('repSub').textContent=`${session.label} · 대화문 ${new Set(items.map(it=>it.did)).size}개 · ${n}/${items.filter(it=>it.kind!=='listen').length}문항 · ${Math.max(1,Math.round((Date.now()-session.start)/60000))}분`;
+  $('repAcc').textContent=n?acc+'%':'—';
+  $('repStats').innerHTML=[['first','1차 정답'],['retry','재시도 정답'],['fail','실패'],['skip','건너뜀']].map(([k,l])=>`<div><b>${cnt(k)}</b>${l}</div>`).join('');
+  $('repBars').innerHTML=STAGES.map((s,i)=>{
+    if(i===0)return '';
+    const g=done.filter(it=>it.stage===i),f=g.filter(it=>it.log[0]&&it.log[0].ok).length,p=g.length?Math.round(f/g.length*100):0;
+    return `<div class="b"><span>${s}</span><span class="tr"><i style="width:${p}%"></i></span><span>${g.length?`${p}% (${f}/${g.length})`:'—'}</span></div>`;
+  }).join('');
+  const L={first:'1차 정답',retry:'재시도 정답',fail:'실패',skip:'건너뜀'};
+  let html='',lastKey='';
+  for(const it of done){
+    if(it.did!==lastKey){
+      const D=dlgById(it.did);lastKey=it.did;
+      html+=`<div class="pt">${esc(TOPIC_NAME[it.topic]||'')} · ${esc(it.did)}</div>`+(D?`<div class="note">${esc(D.k)}</div><details class="tbl"><summary>대화문 보기</summary>${D.lines.map(l=>`<div class="line ${l.sp==='sarah'?'s':'m'}" style="margin-top:4px"><span class="who">${ROLE_NAME[l.sp]}</span>${esc(l.t)}</div>`).join('')}</details>`:'');
+    }
+    const label=itemLabel(it),ans=it.kind==='comm'?'':it.ans;
+    const said=it.log.map((l,i)=>`${i+1}차: ${l.said?`“${esc(l.said)}”`:'(응답 없음)'}${l.score!=null?` ${Math.round(l.score*100)}%`:''}`).join('<br>')||'(시도 없음)';
+    html+=`<div class="rp"><div class="h"><span class="s">${esc(label)}</span><span class="badge ${it.result}">${L[it.result]}</span></div>
+      ${ans?`<div class="e">${esc(ans)}</div>`:''}<div class="s">${said}</div></div>`;
+  }
+  $('repList').innerHTML=html||'<p class="note">기록이 없습니다.</p>';
+  const wrong=done.filter(it=>!(it.log[0]&&it.log[0].ok));
+  $('retryWrongBtn').disabled=!wrong.length;
+  const base=session.label.replace(/ \(복습\)$/,'');
+  $('retryWrongBtn').onclick=()=>startSession(wrong.map(it=>({...it,log:[],result:null,echo:false,echoOk:undefined})),base+' (복습)',{topic:session.topic,review:true});
+  renderRepRecall();renderRepWords();renderRepPatterns();
+  show('report');
+}
+const pct100=v=>v==null?'—':Math.round(v*100)+'%';
+function renderRepRecall(){
+  const r=session.recall,avg=r.length?r.reduce((a,b)=>a+b.rate,0)/r.length:null;
+  const list=r.map(x=>{const D=dlgById(x.id);return `<div class="weak"><div class="h" style="display:flex;justify-content:space-between"><b>${esc(x.id)}</b><span class="badge ${x.rate>=0.8?'first':'fail'}">${pct100(x.rate)}</span></div><div class="s">${esc(D?D.k:'')}</div></div>`;}).join('');
+  $('repRecall').innerHTML=`<h2>🧠 대화 암기율 <span class="note">(전체 암기 줄별 첫 시도 정답)</span></h2>
+    <div class="big" style="font-size:2.2rem">${session.review?'—':pct100(avg)}</div>
+    ${session.review?'<p class="note">복습 세션은 대화 암기율을 기록하지 않습니다.</p>':list||'<p class="note">전체 암기 단계까지 진행한 대화문이 없습니다.</p>'}
+    <div class="pt">최근 7일 추이</div>
+    <div class="chart" id="rpChart" role="img"></div><div class="xl" id="rpXl"></div><div class="cap" id="rpCap"></div>
+    <div class="pt">가장 약한 대화문 3개</div>${weakDialoguesHTML(loadStore(),3)}`;
+  recallWeekChart(loadStore(),{chart:$('rpChart'),xl:$('rpXl'),cap:$('rpCap')});
+}
+// 한국어 뜻 찾기: 대화문 새 어휘 → 드릴 대체 표현
+function koOf(word){
+  const w=norm(word).join(' ');
+  for(const D of DIALOGUES){for(const v of D.v||[])if(norm(v.w.replace(/\(.*?\)/g,'')).join(' ')===w)return v.k;}
+  for(const D of DIALOGUES)for(const dr of D.drills||[])for(const o of dr.o)if(norm(o.w).join(' ')===w)return o.k;
+  for(const D of DIALOGUES){for(const v of D.v||[]){const t=norm(v.w.replace(/\(.*?\)/g,''));if(t.includes(w))return `${v.k} (${v.w})`;}}
+  return '';
+}
+function vocabRow(w,k,extra){return `<div class="weak"><div><b>${esc(w)}</b>${k?` — ${esc(k)}`:''}</div>${extra?`<div class="s">${extra}</div>`:''}</div>`;}
+function renderRepWords(){
+  const dids=[...new Set(items.map(it=>it.did))];
+  const nw=dids.flatMap(id=>{const D=dlgById(id);return D?(D.v||[]).map(v=>vocabRow(v.w,v.k,esc(id))):[];}).join('');
+  const ms=Object.entries(session.missed).sort((a,b)=>b[1].n-a[1].n).map(([w,m])=>vocabRow(w,koOf(w),`${m.n}회 놓침 · ${esc(m.did)}`)).join('');
+  $('repWords').innerHTML=`<h2>📒 새 단어</h2>${nw||'<p class="note">없음</p>'}<h2 style="margin-top:14px">❗ 틀린 단어</h2>${ms||'<p class="note" style="margin:4px 0">없음 — 놓친 단어가 없습니다.</p>'}`;
+}
+function renderRepPatterns(){
+  const li=ids=>ids.length?ids.map(id=>{const D=dlgById(id);return `<div class="weak"><div>${esc(D?D.lines[0].t:id)} …</div><div class="s">${esc(id)}${D?' · '+esc(D.k):''}</div></div>`;}).join(''):'<p class="note" style="margin:4px 0">없음</p>';
+  $('repPat').innerHTML=session.review
+    ?'<h2>대화문 기록</h2><p class="note" style="margin:0">복습 세션은 대화문 단계(box)를 바꾸지 않습니다.</p>'
+    :`<h2>🏅 오늘 처음 마스터한 대화문</h2>${li(session.mastered)}<h2 style="margin-top:14px">🔁 복습 필요 대화문 <span class="note">(암기율 80% 미만)</span></h2>${li(session.weak)}`;
+}
+
+const patById=id=>{for(const k in DATA){const p=DATA[k].p.find(x=>x.id===id);if(p)return p;}return null;};
+// ───────── 성과 화면 ─────────
+const WD='일월화수목금토';
+function last7(){const now=Date.now(),days=[];for(let k=6;k>=0;k--)days.push({key:seoulDay(new Date(now-k*864e5)),ans:0,ok:0,rs:[]});return days;}
+function sessionDays(st){
+  const days=last7();
+  for(const x of st.sessions){
+    const d=days.find(d=>d.key===seoulDay(new Date(x.date)));if(!d)continue;
+    d.ans+=x.answered||0;d.ok+=x.firstTryOk||0;
+    if(Array.isArray(x.recall))for(const r of x.recall)if(typeof r.rate==='number')d.rs.push(r.rate);
+  }
+  return days;
+}
+// el:{chart,xl,cap,tbl?}, val(d): 0~100 또는 null, capOf(d): 설명 HTML, tbl:[머리 HTML, 행 함수]
+function weekChart(el,days,val,capOf,tbl){
+  const lab=(d,i)=>{const [y,m,dd]=d.key.split('-').map(Number);const w=WD[new Date(Date.UTC(y,m-1,dd)).getUTCDay()];return i===6?`오늘<br>${w}`:`${m}/${dd}<br>${w}`;};
+  const ch=el.chart;
+  ch.innerHTML=[100,50].map(v=>`<div class="gl" style="bottom:${v}%"><span>${v}%</span></div>`).join('')+
+    days.map((d,i)=>{const v=val(d);return `<div class="col${v==null?' none':''}" data-i="${i}" aria-label="${esc(capOf(d).replace(/<[^>]+>/g,''))}"><i style="height:${v==null?0:Math.max(2,v)}%"></i></div>`;}).join('');
+  el.xl.innerHTML=days.map((d,i)=>`<span>${lab(d,i)}</span>`).join('');
+  const last=[...days].reverse().find(d=>val(d)!=null);
+  el.cap.innerHTML=last?capOf(last)+' <span class="note">— 막대를 탭하면 그날 값이 보입니다</span>':'<span class="note">최근 7일 기록이 없습니다.</span>';
+  const pickCol=e=>{const c=e.target.closest('.col');if(!c)return;ch.querySelectorAll('.col').forEach(x=>x.classList.toggle('sel',x===c));el.cap.innerHTML=capOf(days[+c.dataset.i]);};
+  ch.onclick=pickCol;ch.onmouseover=pickCol;
+  if(el.tbl&&tbl)el.tbl.innerHTML=tbl[0]+days.map(tbl[1]).join('');
+}
+const dayMD=d=>{const [,m,dd]=d.key.split('-').map(Number);return `${m}월 ${dd}일`;};
+const rcAvg=d=>d.rs.length?Math.round(d.rs.reduce((a,b)=>a+b,0)/d.rs.length*100):null;
+function recallWeekChart(st,el){
+  weekChart(el,sessionDays(st),rcAvg,
+    d=>d.rs.length?`${dayMD(d)} · 대화 암기율 <b>${rcAvg(d)}%</b> (대화문 ${d.rs.length}개)`:`${dayMD(d)} · 암기 기록 없음`,
+    ['<tr><th>날짜</th><th>대화문</th><th>평균 암기율</th></tr>',d=>`<tr><td>${d.key}</td><td>${d.rs.length}</td><td>${d.rs.length?rcAvg(d)+'%':'—'}</td></tr>`]);
+}
+// 약한 대화문: 암기율 낮은 순 → box 낮은 순 → 오래 안 본 순
+function weakDialoguesHTML(st,n){
+  const w=Object.entries(st.dialogues).filter(([id,r])=>r&&r.seen&&dlgById(id)).map(([id])=>[id,dlgRec(st,id)])
+    .sort(([,a],[,b])=>((a.recallRate??1)-(b.recallRate??1))||(a.box-b.box)||(Date.parse(a.lastSeen||0)-Date.parse(b.lastSeen||0)))
+    .slice(0,n);
+  return w.length?w.map(([id,r])=>{const D=dlgById(id);
+    return `<div class="weak"><div>${esc(D.lines[0].t)} …</div><div class="s">${esc(TOPIC_NAME[D.topic])} · ${esc(id)} · 암기율 ${pct100(r.recallRate)} · box ${r.box} · ${r.seen}회 학습<br>${esc(D.k)}</div></div>`;}).join('')
+    :'<p class="note" style="margin:0">아직 기록이 없습니다.</p>';
+}
+function vocabHTML(st){
+  const seen=DIALOGUES.filter(D=>st.dialogues[D.id]&&st.dialogues[D.id].seen);
+  const nw=seen.flatMap(D=>(D.v||[]).map(v=>vocabRow(v.w,v.k,esc(D.id)))).join('');
+  const ex=seen.flatMap(D=>(D.drills||[]).flatMap(dr=>dr.o.map(o=>vocabRow(o.w,o.k,esc(D.id))))).join('');
+  const ms=Object.entries(st.words).filter(([,m])=>m&&m.miss).sort((a,b)=>b[1].miss-a[1].miss).slice(0,30)
+    .map(([w,m])=>vocabRow(w,koOf(w),`${m.miss}회 놓침${m.did?' · '+esc(m.did):''}`)).join('');
+  return `<div class="pt" style="margin-top:0">❗ 틀린 단어 <span class="note">(많이 놓친 순)</span></div>${ms||'<p class="note" style="margin:4px 0">아직 없습니다.</p>'}
+    <div class="pt">새 단어 <span class="note">(학습한 대화문 ${seen.length}개)</span></div>${nw||'<p class="note" style="margin:4px 0">대화문을 학습하면 여기에 모입니다.</p>'}
+    ${ex?`<details class="tbl"><summary>드릴 대체 표현</summary>${ex}</details>`:''}`;
+}
+function renderStats(){
+  const st=loadStore();
+  const total=st.sessions.length,learned=Object.values(st.patterns).filter(r=>r&&r.seen).length;
+  const dl=Object.keys(st.dialogues).filter(id=>st.dialogues[id]&&st.dialogues[id].seen&&dlgById(id));
+  const rr=dl.map(id=>dlgRec(st,id).recallRate).filter(v=>typeof v==='number');
+  const avg=rr.length?rr.reduce((a,b)=>a+b,0)/rr.length:null;
+  $('stTiles').innerHTML=`<div><b>${calcStreak(st.sessions)}</b>연속 학습일</div><div><b>${total}</b>총 세션</div><div><b>${learned}</b>학습한 패턴</div>`+
+    `<div><b>${dl.length}</b>학습한 대화문</div><div><b>${pct100(avg)}</b>평균 대화 암기율</div><div><b>${Object.keys(st.words).length}</b>틀린 단어</div>`;
+  // 최근 7일 첫 시도 정확도 (서울 기준)
+  const days=sessionDays(st),pct=d=>d.ans?Math.round(d.ok/d.ans*100):null;
+  weekChart({chart:$('stChart'),xl:$('stXl'),cap:$('stCap'),tbl:$('stTbl')},days,pct,
+    d=>d.ans?`${dayMD(d)} · 첫 시도 정확도 <b>${pct(d)}%</b> (${d.ok}/${d.ans}문항)`:`${dayMD(d)} · 학습 기록 없음`,
+    ['<tr><th>날짜</th><th>문항</th><th>첫 시도 정답</th><th>정확도</th></tr>',d=>`<tr><td>${d.key}</td><td>${d.ans}</td><td>${d.ok}</td><td>${d.ans?pct(d)+'%':'—'}</td></tr>`]);
+  // 최근 7일 대화 암기율
+  const w7=days.flatMap(d=>d.rs);
+  $('stRecallAvg').textContent=w7.length?`· 7일 평균 ${Math.round(w7.reduce((a,b)=>a+b,0)/w7.length*100)}%`:'';
+  recallWeekChart(st,{chart:$('rcChart'),xl:$('rcXl'),cap:$('rcCap'),tbl:$('rcTbl')});
+  // 주제별 마스터 비율 (대화문 box 4~5)
+  $('stMaster').innerHTML=Object.keys(TOPIC_NAME).map(k=>{
+    const ds=DIALOGUES.filter(d=>d.topic===k),m=ds.filter(d=>st.dialogues[d.id]&&dlgRec(st,d.id).box>=4).length,v=ds.length?Math.round(m/ds.length*100):0;
+    return `<div class="b"><span>${esc(TOPIC_NAME[k])}</span><span class="tr"><i style="width:${v}%"></i></span><span>${v}% (${m}/${ds.length})</span></div>`;
+  }).join('');
+  $('stWeakDlg').innerHTML=weakDialoguesHTML(st,3);
+  $('stVocab').innerHTML=vocabHTML(st);
+  // (이전) 가장 약한 패턴: box 낮은 순 → 첫 시도 성공률 낮은 순 → 오래 안 본 순
+  const weak=Object.entries(st.patterns).filter(([id,r])=>r&&r.seen&&(r.box||1)<4&&patById(id))
+    .sort(([,a],[,b])=>(a.box-b.box)||((a.firstTryOk/a.seen)-(b.firstTryOk/b.seen))||(Date.parse(a.lastSeen||0)-Date.parse(b.lastSeen||0)))
+    .slice(0,5);
+  $('stWeakCard').classList.toggle('hidden',!weak.length);
+  $('stWeak').innerHTML=weak.map(([id,r])=>{const p=patById(id),t=id.split('-')[0];
+    return `<div class="weak"><div>${esc(p.m)}</div><div class="s">${esc((DATA[t]||{name:t}).name)} · ${esc(id)} · box ${r.box} · 첫 시도 성공 ${r.firstTryOk}/${r.seen}회</div></div>`;}).join('');
+  $('stMsg').textContent='';$('stDump').innerHTML='';
+}
+$('statsBtn').onclick=()=>{renderStats();show('stats');};
+$('statsBack').onclick=()=>{renderHome();show('home');};
+$('exportBtn').onclick=async()=>{
+  const json=JSON.stringify(loadStore(),null,2);
+  let ok=false;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(json);ok=true;}}catch(e){}
+  if(!ok){
+    try{const ta=document.createElement('textarea');ta.value=json;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(e){}
+  }
+  if(ok){$('stMsg').textContent='✅ 기록을 클립보드에 복사했습니다.';$('stDump').innerHTML='';}
+  else{$('stMsg').textContent='자동 복사가 안 돼요. 아래 내용을 길게 눌러 복사하세요.';$('stDump').innerHTML=`<textarea class="dump" readonly>${esc(json)}</textarea>`;}
+};
+$('resetBtn').onclick=()=>{
+  if(!confirm('모든 학습 기록(대화문·패턴 단계, 대화 암기율, 단어장, 세션, 연속 학습일)을 삭제할까요? 되돌릴 수 없습니다.'))return;
+  const ok=clearStore();renderStats();$('stMsg').textContent=ok?'기록을 초기화했습니다.':'초기화에 실패했습니다.';
+};
+$('homeBtn').onclick=()=>{phase='idle';wakeOff();renderHome();show('home');};
+
+renderHome();
+</script>
+</body>
+</html>
