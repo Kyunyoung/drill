@@ -145,7 +145,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.1</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.1.2</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -858,6 +858,11 @@ function hush(){
 
 // ───────── 음성 인식 ─────────
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// 디버그: 주소 끝에 #debug 를 붙이면 화면 하단에 음성 인식 이벤트 로그 표시
+const DBG=/debug/.test(location.hash);let dbgBox=null;
+function dbg(m){if(!DBG)return;if(!dbgBox){dbgBox=document.createElement('pre');dbgBox.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;margin:0;padding:6px 8px;font:11px/1.35 monospace;background:rgba(0,0,0,.85);color:#9f9;z-index:9999;white-space:pre-wrap';document.body.appendChild(dbgBox);}
+  const t=new Date().toTimeString().slice(3,8);dbgBox.textContent+=t+' '+m+'\n';dbgBox.scrollTop=1e9;}
 let micOK=!!SR;
 let rec=null,ans=null; // ans: 현재 응답 대기 상태
 
@@ -1303,7 +1308,7 @@ function resumeAnswer(){
 let recWatch=0; // 마이크 감시 interval
 function dropRec(){ // 이전 인식 인스턴스: 핸들러 해제 후 abort
   if(!rec)return;const r=rec;rec=null;
-  r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort();}catch(e){}
+  r.onstart=r.onresult=r.onerror=r.onend=r.onaudiostart=r.onspeechstart=null;try{r.abort();}catch(e){}
 }
 function killRec(){
   if(recWatch){clearInterval(recWatch);recWatch=0;}
@@ -1329,19 +1334,24 @@ function startRec(){
   function open(){
     dropRec();
     let r;try{r=new SR();}catch(e){micOK=false;killRec();setMic('nomic');return;}
-    rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
-    r.onstart=()=>{if(rec===r)setState('listening','🎙️ 듣는 중 — 영어로 말하세요');};
+    rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=IOS; // iOS: continuous=false면 결과 없이 바로 끝나는 경우가 많음
+    r.onstart=()=>{dbg('start');if(rec===r)setState('listening','🎙️ 듣는 중 — 영어로 말하세요');};
+    r.onaudiostart=()=>dbg('audiostart');r.onspeechstart=()=>dbg('speechstart');
     r.onresult=e=>{
       if(rec!==r||ans!==a)return;
       fails=0;
       const res=[...e.results],text=res.map(x=>x[0].transcript).join(' ').trim();
-      a.interim=text;$('heard').textContent=text;
+      a.interim=text;$('heard').textContent=text;dbg('result '+(res[res.length-1].isFinal?'[final] ':'')+text);
+      if(IOS){ // iOS는 isFinal이 잘 안 오므로, 1.3초간 말이 멈추면 지금까지 들은 걸로 채점
+        clearTimeout(a.sil);a.sil=setTimeout(()=>{if(alive(r)&&a.interim){dbg('silence → 채점');dropRec();evaluate([a.interim],'voice');}},1300);
+      }
       if(res.length&&res[res.length-1].isFinal){
         const alts=res.length===1?[...res[0]].map(x=>x.transcript):[text];
         evaluate(alts,'voice');
       }
     };
     r.onerror=e=>{
+      dbg('error '+e.error);
       if(rec!==r)return;
       if(e.error==='not-allowed'||e.error==='service-not-allowed'){
         micOK=false;killRec();setMic('nomic','🚫 마이크를 쓸 수 없습니다 — 아래 입력창에 영어로 답하세요');
@@ -1350,6 +1360,7 @@ function startRec(){
       }
     };
     r.onend=()=>{
+      dbg('end');
       if(!alive(r))return;
       if(a.interim){rec=null;evaluate([a.interim],'voice');return;}
       fails++;
@@ -1373,7 +1384,8 @@ function startRec(){
     if(!turnOn()){clearInterval(recWatch);recWatch=0;return;}
     if(['reconnect','startfail','connecting','error'].includes(state)&&Date.now()-since>=2500)open();
   },2500);
-  open();
+  if(IOS)setTimeout(()=>{if(turnOn())open();},400); // iOS: 음성 출력 직후엔 오디오 전환 시간이 필요
+  else open();
 }
 let actx=null;
 function beep(){
@@ -1383,6 +1395,7 @@ function beep(){
     const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
     o.frequency.value=880;g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
     o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.16);
+    if(IOS)setTimeout(()=>{try{actx.suspend();}catch(e){}},250); // iOS: 켜진 AudioContext가 마이크 입력을 막는 문제 방지
   }catch(e){}
 }
 
