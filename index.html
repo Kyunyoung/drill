@@ -172,7 +172,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
     <ol class="hist" id="hist"></ol>
   </div>
   <div class="card note">
-    <b>진행 방식</b> — 대화문마다 ① 듣기(대화 전체, 문장 숨김) → ② 따라하기(줄마다 2회, 두 번째는 더 빠르게) → ③ 암기(Sarah 역 → Miller 역 → 대본 없이 전체) → ④ 드릴(반복·대체 3개·변형 2개) → ⑤ 응용(새 큐로 줄 바꾸기) → ⑥ 대화(자유 질문 2개).<br>
+    <b>진행 방식</b> — 대화문마다 ① 듣기(대화 전체, 문장 숨김) → ② 따라하기(줄마다 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
     단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.
   </div>
 </section>
@@ -685,7 +685,7 @@ const DIALOGUES = [
 ];
 const TOPIC_NAME={daily:"일상",business:"비즈니스",travel:"여행",emergency:"긴급상황"};
 const dlgById=id=>DIALOGUES.find(d=>d.id===id)||null;
-const STAGES=['① 듣기','② 따라하기','③ 암기','④ 드릴','⑤ 응용','⑥ 대화'];
+const STAGES=['① 듣기','② 따라하기','③ 드릴','④ 응용','⑤ 대화','⑥ 암기'];
 const PASS=0.85, MAX_TRIES=3, APP_MIN_WORDS=3, FAST=1.25;
 
 // ───────── 유틸 ─────────
@@ -899,7 +899,7 @@ let rec=null,ans=null; // ans: 현재 응답 대기 상태
 // ───────── 세션 상태 ─────────
 let items=[],idx=0,tok=0,phase='idle',session=null;
 
-// 대화문 1개 = ① 듣기 → ② 따라하기 → ③ 암기(Sarah 역 → Miller 역 → 전체) → ④ 드릴 → ⑤ 응용 → ⑥ 대화
+// 대화문 1개 = ① 듣기 → ② 따라하기 → ③ 드릴 → ④ 응용 → ⑤ 대화 → ⑥ 암기(Sarah 역 → Miller 역 → 전체)
 const VOICE={sarah:'S',miller:'M'};
 const ROLE_NAME={sarah:'Sarah',miller:'Miller'};
 const cueOf=c=>{const m=String(c).match(/'(.+)'/);return m?m[1]:String(c);};
@@ -945,26 +945,26 @@ function buildItems(dids){
       }else out.push(normal);
       out.push({...b,stage:1,kind:'imitate',k:1,...ln(l),rate:FAST});
     });
+    (D.drills||[]).forEach((dr,di)=>{
+      const l=L[dr.line];
+      out.push({...b,stage:2,kind:'rep',di,k:0,...ln(l),m:l.t});
+      dr.o.forEach((o,k)=>out.push({...b,stage:2,kind:'sub',di,k,line:l.i,m:l.t,slot:dr.slot,cue:o.w,ans:l.t.replace(dr.slot,o.w),who:l.who,aid:`${D.id}-D${di}-R${k}`}));
+      dr.t.forEach(([c,a],k)=>out.push({...b,stage:2,kind:'trans',di,k,line:l.i,m:l.t,cmd:c,ans:a,who:l.who,aid:`${D.id}-D${di}-T${k}`}));
+    });
+    (D.adapt||[]).forEach((a,k)=>{
+      const l=L[a.line];
+      out.push({...b,stage:3,kind:'adapt',k,line:l.i,m:l.t,cmd:a.cue,cue:cueOf(a.cue),ans:a.ans,who:l.who,aid:`${D.id}-A${k}`,ctx:l.i>0?[l.i-1]:[]});
+    });
+    (D.qs||[]).forEach((q,k)=>out.push({...b,stage:4,kind:'comm',k,q,qaid:`${D.id}-Q${k}`,ans:null}));
     for(const role of ['sarah','miller']){
       let ctx=[],first=true;
       for(const l of L){
         if(l.sp!==role){ctx.push(l.i);continue;}
-        out.push({...b,stage:2,kind:'role',role,first,ctx,...ln(l),max:2});
+        out.push({...b,stage:5,kind:'role',role,first,ctx,...ln(l),max:2});
         ctx=[];first=false;
       }
     }
-    L.forEach((l,j)=>out.push({...b,stage:2,kind:'final',first:j===0,...ln(l),max:1}));
-    (D.drills||[]).forEach((dr,di)=>{
-      const l=L[dr.line];
-      out.push({...b,stage:3,kind:'rep',di,k:0,...ln(l),m:l.t});
-      dr.o.forEach((o,k)=>out.push({...b,stage:3,kind:'sub',di,k,line:l.i,m:l.t,slot:dr.slot,cue:o.w,ans:l.t.replace(dr.slot,o.w),who:l.who,aid:`${D.id}-D${di}-R${k}`}));
-      dr.t.forEach(([c,a],k)=>out.push({...b,stage:3,kind:'trans',di,k,line:l.i,m:l.t,cmd:c,ans:a,who:l.who,aid:`${D.id}-D${di}-T${k}`}));
-    });
-    (D.adapt||[]).forEach((a,k)=>{
-      const l=L[a.line];
-      out.push({...b,stage:4,kind:'adapt',k,line:l.i,m:l.t,cmd:a.cue,cue:cueOf(a.cue),ans:a.ans,who:l.who,aid:`${D.id}-A${k}`,ctx:l.i>0?[l.i-1]:[]});
-    });
-    (D.qs||[]).forEach((q,k)=>out.push({...b,stage:5,kind:'comm',k,q,qaid:`${D.id}-Q${k}`,ans:null}));
+    L.forEach((l,j)=>out.push({...b,stage:5,kind:'final',first:j===0,...ln(l),max:1}));
   }
   return out.map(x=>({...x,log:[],result:null}));
 }
@@ -1775,14 +1775,14 @@ $('typer').onsubmit=e=>{
 function itemLabel(it){
   const D=dlgById(it.did);
   switch(it.kind){
-    case 'imitate':return `${STAGES[1]} · 줄 ${it.line+1}${it.buildup?` · 뒤에서부터 ${it.buildup}`:it.k?' · 빠르게':''}`;
-    case 'role':return `${STAGES[2]} · ${ROLE_NAME[it.role]} 역 · 줄 ${it.line+1}${it.echoOk!=null?` · 따라 말하기 ${it.echoOk?'✓':'✗'}`:''}`;
-    case 'final':return `${STAGES[2]} · 전체 암기 · 줄 ${it.line+1}`;
-    case 'rep':return `${STAGES[3]} · 반복`;
-    case 'sub':{const o=D&&D.drills[it.di]&&D.drills[it.di].o[it.k];return `${STAGES[3]} · 대체 · ${it.cue}${o&&o.k?` (${o.k})`:''}`;}
-    case 'trans':return `${STAGES[3]} · 변형 · ${it.cmd}`;
-    case 'adapt':return `${STAGES[4]} · ${it.cmd}`;
-    case 'comm':return `${STAGES[5]} · ${it.q}`;
+    case 'imitate':return `${STAGES[it.stage]} · 줄 ${it.line+1}${it.buildup?` · 뒤에서부터 ${it.buildup}`:it.k?' · 빠르게':''}`;
+    case 'role':return `${STAGES[it.stage]} · ${ROLE_NAME[it.role]} 역 · 줄 ${it.line+1}${it.echoOk!=null?` · 따라 말하기 ${it.echoOk?'✓':'✗'}`:''}`;
+    case 'final':return `${STAGES[it.stage]} · 전체 암기 · 줄 ${it.line+1}`;
+    case 'rep':return `${STAGES[it.stage]} · 반복`;
+    case 'sub':{const o=D&&D.drills[it.di]&&D.drills[it.di].o[it.k];return `${STAGES[it.stage]} · 대체 · ${it.cue}${o&&o.k?` (${o.k})`:''}`;}
+    case 'trans':return `${STAGES[it.stage]} · 변형 · ${it.cmd}`;
+    case 'adapt':return `${STAGES[it.stage]} · ${it.cmd}`;
+    case 'comm':return `${STAGES[it.stage]} · ${it.q}`;
   }
   return '';
 }
