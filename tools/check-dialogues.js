@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// DIALOGUES 데이터 검사: node tools/check-dialogues.js [index.html]
+// DIALOGUES · WORKBOOK 데이터 검사: node tools/check-dialogues.js [index.html]
 // 구조 · 대체 정답(m.replace(slot,w)) · 변형 정답 · 응용(adapt) 정답 · 문법 휴리스틱을 검사한다.
+// v0.4.0: 워크북 주제(fsi)는 대화문 개수 검사에서 빼고, WORKBOOK 12세트를 따로 검사한다.
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const file=process.argv[2]||path.join(__dirname,'..','index.html');
@@ -12,10 +13,12 @@ const code=[
   grab(/function nw\(n\)\{[\s\S]*?\n\}\n/,'nw'),grab(/function norm\(s\)\{[\s\S]*?\n\}\n/,'norm'),
   grab(/const DIALOGUES = \[[\s\S]*?\n\];\n/,'DIALOGUES'),
   grab(/const TOPIC_NAME=[^\n]+\n/,'TOPIC_NAME'),
-  'this.out={DIALOGUES,TOPIC_NAME,norm};'
+  grab(/const WORKBOOK = \[[\s\S]*?\n\];\n/,'WORKBOOK'),
+  'this.out={DIALOGUES,TOPIC_NAME,WORKBOOK,norm};'
 ].join('\n');
 const ctx={};vm.createContext(ctx);vm.runInContext(code,ctx);
-const {DIALOGUES,TOPIC_NAME,norm}=ctx.out;
+const {DIALOGUES,TOPIC_NAME,WORKBOOK,norm}=ctx.out;
+const WB_TOPIC='fsi';
 
 const errs=[],warns=[];
 const E=(id,msg)=>errs.push(`${id}: ${msg}`),W=(id,msg)=>warns.push(`${id}: ${msg}`);
@@ -50,6 +53,7 @@ for(const d of DIALOGUES){
   const id=d.id||'(id 없음)';
   if(ids.has(id))E(id,'id 중복');ids.add(id);
   if(!TOPIC_NAME[d.topic])E(id,`알 수 없는 topic ${d.topic}`);
+  if(d.topic===WB_TOPIC)E(id,`${WB_TOPIC}는 워크북 전용 주제 — DIALOGUES에 넣지 않음`);
   if(!new RegExp(`^${d.topic}-\\d{2}$`).test(id))E(id,'id 형식은 topic-NN');
   perTopic[d.topic]=(perTopic[d.topic]||0)+1;
   // 줄
@@ -149,11 +153,68 @@ for(const d of DIALOGUES){
   (d.qs||[]).forEach((q,k)=>{sentence(id,`Q${k}`,q);if(!/\?$/.test(q))E(id,`Q${k}: ?로 끝나지 않음`);});
   if(!d.k||!HANGUL.test(d.k))E(id,'k(한국어 요약) 없음');
 }
-for(const t of Object.keys(TOPIC_NAME))if(perTopic[t]!==6)E(t,`대화문 ${perTopic[t]||0}개 (6개)`);
+for(const t of Object.keys(TOPIC_NAME))if(t!==WB_TOPIC&&perTopic[t]!==6)E(t,`대화문 ${perTopic[t]||0}개 (6개)`);
 if(DIALOGUES.length!==24)E('ALL',`대화문 총 ${DIALOGUES.length}개 (24개)`);
+
+// ───────── 워크북 (외교관 3초 패턴 반사) ─────────
+const ko=(id,where,s)=>{if(typeof s!=='string'||!HANGUL.test(s))E(id,`${where}: 한국어 뜻 없음`);};
+const BAD=[/\bdid(n'?t| not)? \w+ (sent|left|took|went|got|missed)\b/i,/\bdidn'?t (sent|left|took|went)\b/i,/\b(he|she|it) don'?t\b/i];
+const wsent=(id,where,s)=>{sentence(id,where,s);for(const re of BAD)if(re.test(s))E(id,`${where}: 흔한 실수 형태 — ${s}`);};
+const wbIds=new Set(),wbCount={slot:0,trans:0,resp:0,snow:0};let wbN=0;
+if(!Array.isArray(WORKBOOK)||WORKBOOK.length!==12)E('WORKBOOK',`세트 ${WORKBOOK&&WORKBOOK.length}개 (12개)`);
+(WORKBOOK||[]).forEach((w,i)=>{
+  const id=w.id||`(${i})`;
+  if(!/^fsi-\d{2}$/.test(id))E(id,'id 형식은 fsi-NN');
+  if(id!==`fsi-${String(i+1).padStart(2,'0')}`)E(id,'id 순서');
+  if(wbIds.has(id))E(id,'id 중복');wbIds.add(id);
+  if(!(w.type in wbCount)){E(id,`알 수 없는 type ${w.type}`);return;}
+  wbCount[w.type]++;
+  ko(id,'title',w.title);
+  if(w.type==='slot'){
+    if((w.frame.match(/\[ \]/g)||[]).length!==1)E(id,'frame에 [ ]가 정확히 1번');
+    if(!/\[ \][.?!]$/.test(w.frame))E(id,'슬롯은 끝에 있어야 함');
+    if(w.fills.length<4||w.fills.length>5)E(id,`슬롯 ${w.fills.length}개 (4~5)`);
+    const seen=new Set();
+    w.fills.forEach(([f,k],j)=>{if(seen.has(f))E(id,`F${j}: 중복`);seen.add(f);wsent(id,`F${j}`,w.frame.replace('[ ]',f));ko(id,`F${j}`,k);wbN++;});
+  }
+  if(w.type==='trans'){
+    if(w.seq.length!==4)E(id,'변형은 4연타(기본 포함 4문장)');
+    w.seq.forEach(([s,k,cmd,chk],j)=>{
+      wsent(id,`T${j}`,s);ko(id,`T${j}`,k);wbN++;
+      const nt=norm(s);
+      if(j===0){if(cmd)E(id,'T0은 기본문(명령 없음)');if(nt.includes('not'))E(id,'T0은 긍정문');return;}
+      if(!cmd)E(id,`T${j}: 명령 없음`);
+      if(cmd==='Negative.'&&!nt.includes('not'))E(id,`T${j}: 부정어 없음 — ${s}`);
+      if(cmd==='Question.'&&!/\?$/.test(s))E(id,`T${j}: ?로 끝나지 않음 — ${s}`);
+      if(chk&&!hasSeq(nt,norm(chk)))E(id,`T${j}: 큐 '${chk}'가 문장에 없음 — ${s}`);
+      if(/Use '(.+)'/.test(cmd||'')&&!chk)E(id,`T${j}: Use '...' 명령인데 확인할 큐 없음`);
+    });
+  }
+  if(w.type==='resp'){
+    if(w.pairs.length!==3)E(id,'기습 응답은 3쌍');
+    w.pairs.forEach(([q,as,qk,ak],j)=>{
+      wsent(id,`Q${j}`,q);if(!/\?$/.test(q))E(id,`Q${j}: ?로 끝나지 않음`);
+      if(!Array.isArray(as)||!as.length)E(id,`R${j}: 허용 답 없음`);
+      (as||[]).forEach((a,n)=>{wsent(id,`R${j}.${n}`,a);wbN++;});
+      ko(id,`Q${j}`,qk);ko(id,`R${j}`,ak);
+    });
+  }
+  if(w.type==='snow'){
+    if(w.steps.length!==4)E(id,'눈덩이는 4박자');
+    w.steps.forEach(([s,k,add],j)=>{
+      wsent(id,`S${j}`,s);ko(id,`S${j}`,k);wbN++;
+      const nt=norm(s);
+      if(j===0){if(nt.length>4)E(id,`S0 핵 문장이 김 (${nt.length}단어)`);return;}
+      if(!add)E(id,`S${j}: 덧붙일 말 없음`);
+      if(nt.length<=norm(w.steps[j-1][0]).length)E(id,`S${j}: 앞 문장보다 길지 않음`);
+      for(const t of norm(String(add||'').replace(/,/g,' ')))if(!nt.includes(t))E(id,`S${j}: 덧붙일 말 '${t}'가 문장에 없음`);
+    });
+  }
+});
+for(const [t,n] of Object.entries(wbCount))if(n!==3)E('WORKBOOK',`${t} 세트 ${n}개 (3개)`);
 
 warns.forEach(w=>console.log('⚠ '+w));
 errs.forEach(e=>console.log('✗ '+e));
 const n=DIALOGUES.reduce((a,d)=>a+(d.drills||[]).reduce((b,x)=>b+(x.o||[]).length+(x.t||[]).length,0)+(d.adapt||[]).length,0);
-console.log(`\n대화문 ${DIALOGUES.length}개 · 줄 ${DIALOGUES.reduce((a,d)=>a+d.lines.length,0)}개 · 드릴/응용 정답 ${n}개 검사 — 오류 ${errs.length}, 경고 ${warns.length}`);
+console.log(`\n대화문 ${DIALOGUES.length}개 · 줄 ${DIALOGUES.reduce((a,d)=>a+d.lines.length,0)}개 · 드릴/응용 정답 ${n}개 · 워크북 ${WORKBOOK.length}세트 정답 ${wbN}개 검사 — 오류 ${errs.length}, 경고 ${warns.length}`);
 process.exit(errs.length?1:0);
