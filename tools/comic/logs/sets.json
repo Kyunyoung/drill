@@ -1,0 +1,432 @@
+[
+ {
+  "id": "daily-01",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Good morning. Did you sleep well?",
+   "Miller: Not really. I stayed up late last night.",
+   "Sarah: Why? Were you watching a movie?",
+   "Miller: No, I was finishing a report.",
+   "Sarah: You should get some coffee, then.",
+   "Miller: Good idea. I'll get a large one."
+  ]
+ },
+ {
+  "id": "daily-02",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: What are you doing this weekend?",
+   "Miller: I'm going hiking with my brother.",
+   "Sarah: That sounds fun. Where are you going?",
+   "Miller: To a mountain near the city.",
+   "Sarah: Don't forget to check the weather.",
+   "Miller: Thanks. I will."
+  ]
+ },
+ {
+  "id": "daily-03",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: We're out of milk again.",
+   "Miller: I can go to the store after lunch.",
+   "Sarah: Great. Could you get some eggs too?",
+   "Miller: Sure. Do we need anything else?",
+   "Sarah: Maybe some bread for tomorrow.",
+   "Miller: Okay. I'll make a list."
+  ]
+ },
+ {
+  "id": "daily-04",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: You look tired. Are you okay?",
+   "Miller: I have a headache today.",
+   "Sarah: Do you want some medicine?",
+   "Miller: No, thanks. I'll just drink some water.",
+   "Sarah: Okay. Take a break if you need one.",
+   "Miller: Thanks. I will."
+  ]
+ },
+ {
+  "id": "daily-05",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Hi. Are you the new neighbor?",
+   "Miller: Yes. I just moved in last week.",
+   "Sarah: Welcome! How do you like the area?",
+   "Miller: I like it. It's quiet and close to the park.",
+   "Sarah: There's a nice bakery around the corner, too.",
+   "Miller: Really? I'll try it tomorrow."
+  ]
+ },
+ {
+  "id": "daily-06",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Have you seen my keys?",
+   "Miller: I think they're on the kitchen table.",
+   "Sarah: I looked there. They're not there.",
+   "Miller: Did you check your coat pocket?",
+   "Sarah: Oh, here they are. Thanks!",
+   "Miller: You always put them in your pocket."
+  ]
+ },
+ {
+  "id": "business-01",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Do you have time for a meeting this week?",
+   "Miller: I'm busy on Monday, but Tuesday works.",
+   "Sarah: How about Tuesday at ten?",
+   "Miller: That's fine. Where should we meet?",
+   "Sarah: Let's use the small meeting room.",
+   "Miller: Great. I'll send an invitation."
+  ]
+ },
+ {
+  "id": "business-02",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: When is the sales report due?",
+   "Miller: It's due on Friday.",
+   "Sarah: Can you finish it by Thursday?",
+   "Miller: I'll try, but I need the latest numbers.",
+   "Sarah: I'll email them to you this afternoon.",
+   "Miller: Perfect. Then I can finish it on time."
+  ]
+ },
+ {
+  "id": "business-03",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Hello, this is Sarah from the sales team.",
+   "Miller: Hi, Sarah. How can I help you?",
+   "Sarah: I'm calling about the order we placed last week.",
+   "Miller: Let me check. Yes, it will arrive tomorrow.",
+   "Sarah: That's great news. Thank you.",
+   "Miller: You're welcome. Call me if you have any questions."
+  ]
+ },
+ {
+  "id": "business-04",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Hi, are you new here?",
+   "Miller: Yes, today is my first day.",
+   "Sarah: Welcome to the team. Which department are you in?",
+   "Miller: I'm in marketing.",
+   "Sarah: Nice. Let me know if you need anything.",
+   "Miller: Thanks. Where can I get some coffee?"
+  ]
+ },
+ {
+  "id": "business-05",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: The printer isn't working again.",
+   "Miller: Did you check the paper?",
+   "Sarah: Yes, there's plenty of paper.",
+   "Miller: Then let's call the IT team.",
+   "Sarah: Good idea. I need these copies for a meeting.",
+   "Miller: You can use the printer on the third floor."
+  ]
+ },
+ {
+  "id": "business-06",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Can I take Friday off next week?",
+   "Miller: Sure. Is everything okay?",
+   "Sarah: Yes. My sister is getting married.",
+   "Miller: Congratulations! Who will cover your work?",
+   "Sarah: Jenny can help with my work.",
+   "Miller: Okay. Please put it in the calendar."
+  ]
+ },
+ {
+  "id": "travel-01",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: I have a reservation for two nights.",
+   "Miller: Can I see your passport, please?",
+   "Sarah: Here you are. Is breakfast included?",
+   "Miller: Yes, it's served from seven to ten.",
+   "Sarah: Great. What time is checkout?",
+   "Miller: Checkout is at eleven."
+  ]
+ },
+ {
+  "id": "travel-02",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Excuse me. How do I get to the train station?",
+   "Miller: Go straight and turn left at the bank.",
+   "Sarah: Is it far from here?",
+   "Miller: No, it's about a ten-minute walk.",
+   "Sarah: Thank you so much.",
+   "Miller: No problem. Have a nice trip."
+  ]
+ },
+ {
+  "id": "travel-03",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Are you ready to order?",
+   "Miller: I'll have the chicken salad, please.",
+   "Sarah: Would you like something to drink?",
+   "Miller: Just water, please.",
+   "Sarah: Sure. Your food will be ready in ten minutes.",
+   "Miller: Great, thanks."
+  ]
+ },
+ {
+  "id": "travel-04",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Two tickets to the airport, please.",
+   "Miller: One way or round trip?",
+   "Sarah: One way. When does the next train leave?",
+   "Miller: In fifteen minutes, from platform three.",
+   "Sarah: Can I pay by card?",
+   "Miller: Yes, of course. Here are your tickets."
+  ]
+ },
+ {
+  "id": "travel-05",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Excuse me. Is the flight to Tokyo delayed?",
+   "Miller: It's delayed by two hours.",
+   "Sarah: Oh no. Where can I wait?",
+   "Miller: You can wait in the lounge on the second floor.",
+   "Sarah: Will there be an announcement?",
+   "Miller: Yes. Please listen for your gate number."
+  ]
+ },
+ {
+  "id": "travel-06",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Do you have this shirt in a medium?",
+   "Miller: Let me check. Sorry, we only have a large.",
+   "Sarah: That's okay. Can I try it on?",
+   "Miller: Sure. The fitting room is over there.",
+   "Sarah: It fits well. I'll take it.",
+   "Miller: Great. Would you like a bag?"
+  ]
+ },
+ {
+  "id": "emergency-01",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Help! A man fell down on the street.",
+   "Miller: Is he breathing?",
+   "Sarah: Yes, but he isn't moving.",
+   "Miller: I'll call an ambulance.",
+   "Sarah: Should I move him?",
+   "Miller: No. Stay with him until help comes."
+  ]
+ },
+ {
+  "id": "emergency-02",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: I think I lost my passport.",
+   "Miller: When did you last see it?",
+   "Sarah: At the hotel this morning.",
+   "Miller: Let's check your bag again.",
+   "Sarah: It's not here. What should I do?",
+   "Miller: We should go to the embassy right away."
+  ]
+ },
+ {
+  "id": "emergency-03",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Do you hear that? It's the fire alarm.",
+   "Miller: We need to leave the building now.",
+   "Sarah: Should we take the elevator?",
+   "Miller: No. Use the stairs. It's safer.",
+   "Sarah: Where do we meet outside?",
+   "Miller: In the parking lot across the street."
+  ]
+ },
+ {
+  "id": "emergency-04",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: I feel sick. I think it's something I ate.",
+   "Miller: Do you have a fever?",
+   "Sarah: No, but my stomach really hurts.",
+   "Miller: You should see a doctor today.",
+   "Sarah: Is there a clinic near here?",
+   "Miller: Yes, there's one next to the pharmacy."
+  ]
+ },
+ {
+  "id": "emergency-05",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: Excuse me, officer. Someone stole my bag.",
+   "Miller: When did it happen?",
+   "Sarah: About ten minutes ago, in the subway.",
+   "Miller: What was in your bag?",
+   "Sarah: My wallet and my phone.",
+   "Miller: Please fill out this form."
+  ]
+ },
+ {
+  "id": "emergency-06",
+  "kind": "dialogue",
+  "lines": [
+   "Sarah: The lights just went out.",
+   "Miller: It's a power outage. Do you have a flashlight?",
+   "Sarah: Yes, it's in the drawer.",
+   "Miller: Good. Let's check if the neighbors are okay.",
+   "Sarah: Should we call the building manager?",
+   "Miller: Yes. I'll call while you get the flashlight."
+  ]
+ },
+ {
+  "id": "fsi-01",
+  "kind": "workbook",
+  "lines": [
+   "I'm calling to [ ].",
+   "check my order",
+   "cancel my reservation",
+   "change my delivery time",
+   "ask about my bill",
+   "confirm my appointment for tomorrow"
+  ]
+ },
+ {
+  "id": "fsi-02",
+  "kind": "workbook",
+  "lines": [
+   "Could I switch this to [ ]?",
+   "Thursday afternoon",
+   "a window seat",
+   "a medium size",
+   "a hot latte"
+  ]
+ },
+ {
+  "id": "fsi-03",
+  "kind": "workbook",
+  "lines": [
+   "Excuse me, I'm looking for [ ].",
+   "plain yogurt",
+   "the return counter",
+   "something for a sore throat",
+   "the north exit"
+  ]
+ },
+ {
+  "id": "fsi-04",
+  "kind": "workbook",
+  "lines": [
+   "We sent the package yesterday.",
+   "We didn't send the package yesterday.",
+   "Did you send the package yesterday?",
+   "Have you sent the package yet?",
+   "Perfect. Use 'yet'."
+  ]
+ },
+ {
+  "id": "fsi-05",
+  "kind": "workbook",
+  "lines": [
+   "She left a message this morning.",
+   "She didn't leave a message this morning.",
+   "Did she leave a message this morning?",
+   "Has she left a message yet?",
+   "Perfect. Use 'yet'."
+  ]
+ },
+ {
+  "id": "fsi-06",
+  "kind": "workbook",
+  "lines": [
+   "He took the early train.",
+   "He didn't take the early train.",
+   "Did he take the early train?",
+   "Is he taking the early train tomorrow?",
+   "Progressive. Use 'tomorrow'."
+  ]
+ },
+ {
+  "id": "fsi-07",
+  "kind": "workbook",
+  "lines": [
+   "Do you have a receipt?",
+   "Sorry, I left it at home.",
+   "Actually, I paid by card.",
+   "Would you like a bag?",
+   "No thanks, I brought my own.",
+   "Debit or credit?",
+   "Credit, please. Can I tap?"
+  ]
+ },
+ {
+  "id": "fsi-08",
+  "kind": "workbook",
+  "lines": [
+   "Would you like anything else?",
+   "No, I'm good, thanks.",
+   "For here or to go?",
+   "To go, please.",
+   "How is everything tasting?",
+   "Everything's great, thanks!"
+  ]
+ },
+ {
+  "id": "fsi-09",
+  "kind": "workbook",
+  "lines": [
+   "Are you ready to go?",
+   "Give me two minutes.",
+   "Sorry, did you wait long?",
+   "Not at all, I just got here.",
+   "Mind if I take this chair?",
+   "Not at all, go right ahead."
+  ]
+ },
+ {
+  "id": "fsi-10",
+  "kind": "workbook",
+  "lines": [
+   "I missed it.",
+   "I missed the train.",
+   "the train",
+   "I missed the last train by three minutes.",
+   "the last train, by three minutes",
+   "I missed the last train by three minutes, and my phone was dead!",
+   "and my phone was dead"
+  ]
+ },
+ {
+  "id": "fsi-11",
+  "kind": "workbook",
+  "lines": [
+   "I locked myself out.",
+   "I locked myself out again.",
+   "I locked myself out in my slippers at seven.",
+   "in my slippers at seven",
+   "I locked myself out in my slippers at seven, and my coffee was still brewing!",
+   "and my coffee was still brewing"
+  ]
+ },
+ {
+  "id": "fsi-12",
+  "kind": "workbook",
+  "lines": [
+   "I got stuck.",
+   "I got stuck in traffic.",
+   "in traffic",
+   "I got stuck in traffic for forty-five minutes.",
+   "for forty-five minutes",
+   "I got stuck in traffic for forty-five minutes, and my parking spot was gone!",
+   "and my parking spot was gone"
+  ]
+ }
+]
