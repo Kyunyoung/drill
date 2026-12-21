@@ -148,7 +148,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.5.0</span></h1>
+  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.6.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -168,7 +168,8 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
     <label class="opt" style="margin-top:10px" id="buildupOpt"><span>뒤에서부터 따라 말하기</span><input type="checkbox" class="switch" id="buildupChk"></label>
   </div>
   <button class="primary" id="startBtn" title="훈련 시작">훈련 시작</button>
-  <button id="weakBtn">약점 복습</button>
+  <button id="weakBtn" disabled>오늘 복습 없음</button>
+  <div class="note" id="nextReview" style="text-align:center"></div>
   <button id="statsBtn" style="width:100%;margin-top:8px">📈 내 기록</button>
   <a class="btnlink hidden" id="fbHome" href="#">💬 의견 보내기</a>
   <p class="note" id="estimate" style="text-align:center"></p>
@@ -793,11 +794,37 @@ function pickFsiSets(rounds){
   }
   return out;
 }
-// 약점 세트: 학습했고 box 1~2인 세트 (box 낮은 순 → 오래 안 본 순), ①→④ 순서로
+const REVIEW_DAYS={1:1,2:2,3:4,4:7,5:14};
+function reviewDay(lastSeen,box,today){
+  if(typeof lastSeen!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(lastSeen))return today;
+  const date=new Date(lastSeen),day=new Date(lastSeen.slice(0,10));
+  if(!Number.isFinite(date.getTime())||!Number.isFinite(day.getTime())||
+     day.toISOString().slice(0,10)!==lastSeen.slice(0,10))return today;
+  date.setUTCDate(date.getUTCDate()+REVIEW_DAYS[box||1]);
+  return seoulDay(date);
+}
+function reviewQueue(topic,st=loadStore()){
+  const today=seoulDay(new Date()),fsi=topic==='fsi';
+  const records=fsi?st.fsi:st.dialogues,queue=[];
+  for(const item of (fsi?WORKBOOK:dlgsOf(topic))){
+    const r=records[item.id];
+    if(!r||!r.seen)continue;
+    const due=r.due||reviewDay(r.lastSeen,r.box,today);
+    const time=typeof r.lastSeen==='string'?Date.parse(r.lastSeen):NaN;
+    queue.push({id:item.id,type:item.type,due,box:r.box||1,last:Number.isFinite(time)?time:-Infinity});
+  }
+  queue.sort((a,b)=>a.due.localeCompare(b.due)||a.box-b.box||a.last-b.last);
+  return {due:queue.filter(r=>r.due<=today),next:queue.length?queue[0].due:null};
+}
+function renderReview(st){
+  const {due,next}=reviewQueue(S.topic,st),btn=$('weakBtn');
+  btn.disabled=!due.length;
+  btn.textContent=due.length?`오늘 복습 (${due.length})`:'오늘 복습 없음';
+  $('nextReview').textContent=!due.length&&next?
+    `다음 복습: ${Number(next.slice(5,7))}월 ${Number(next.slice(8))}일`:'';
+}
 function pickWeakFsi(rounds){
-  const st=loadStore();
-  const w=WORKBOOK.map(x=>({id:x.id,type:x.type,...(st.fsi[x.id]||{})})).filter(r=>r.seen&&(r.box||1)<=2)
-    .sort((a,b)=>((a.box||1)-(b.box||1))||(Date.parse(a.lastSeen||0)-Date.parse(b.lastSeen||0))).slice(0,rounds*4);
+  const w=reviewQueue('fsi').due.slice(0,rounds*4);
   return w.sort((a,b)=>FSI_TYPES.indexOf(a.type)-FSI_TYPES.indexOf(b.type)).map(r=>r.id);
 }
 const setTitle=id=>{const W=wbById(id);if(W)return W.title;const D=dlgById(id);return D?D.lines[0].t+' …':id;};
@@ -1172,11 +1199,14 @@ function commitDialogue(id){
   session.committed.add(id);
   const fin=all.filter(it=>it.kind==='final'),finDone=fin.length>0&&fin.every(it=>it.log.length);
   const st=loadStore(),now=new Date().toISOString(),r=dlgRec(st,id);
+  // Preserve the previous legacy schedule before lastSeen changes.
+  if(!finDone&&r.seen&&!r.due)r.due=reviewDay(r.lastSeen,r.box,seoulDay(new Date(now)));
   r.seen++;r.lastSeen=now;
   if(finDone){
     const lines=fin.map(it=>!!it.log[0].ok),rate=lines.filter(Boolean).length/lines.length;
     r.recallRate=rate;r.lastLines=lines;r.box=rate>=0.8?Math.min(5,r.box+1):1;
     session.recall.push({id,rate});
+    r.due=reviewDay(now,r.box);
     if(rate<0.8)session.weak.push(id);
     if(r.box>=4&&!r.masteredAt){r.masteredAt=now;session.mastered.push(id);}
   }
@@ -1192,9 +1222,12 @@ function commitFsi(id){
   if(complete)session.sets.push({id,rate});
   if(session.review)return;
   const st=loadStore(),now=new Date().toISOString(),r=st.fsi[id]||{seen:0,box:1};
+  // Preserve the previous legacy schedule before lastSeen changes.
+  if(!complete&&r.seen&&!r.due)r.due=reviewDay(r.lastSeen,r.box,seoulDay(new Date(now)));
   r.seen++;r.lastSeen=now;
   if(complete){
     r.rate=rate;r.box=rate>=0.8?Math.min(5,(r.box||1)+1):1;
+    r.due=reviewDay(now,r.box);
     if(rate<0.8)session.weak.push(id);
     if(r.box>=4&&!r.masteredAt){r.masteredAt=now;session.mastered.push(id);}
   }
@@ -1229,7 +1262,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.5.0',FEEDBACK_TO='';
+const VERSION='v0.6.0',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1273,13 +1306,13 @@ function renderHome(){
   if(F){
     const st=loadStore(),seen=WORKBOOK.filter(w=>st.fsi[w.id]&&st.fsi[w.id].seen).length,mast=WORKBOOK.filter(w=>st.fsi[w.id]&&st.fsi[w.id].box>=4).length;
     $('topicProg').textContent=`기초 연습: 워크북 ${WORKBOOK.length}세트 중 ${seen}세트 학습 · ${mast}세트 마스터 — 안 본 세트와 약한 세트 위주로 자동 선택됩니다.`;
-    $('weakBtn').disabled=!pickWeakFsi(S.dcount).length;
+    renderReview(st);
     estimate();renderHist();return;
   }
   const st=loadStore(),list=dlgsOf(S.topic);
   const seen=list.filter(d=>st.dialogues[d.id]&&st.dialogues[d.id].seen).length,mast=list.filter(d=>dlgRec(st,d.id).box>=4).length;
   $('topicProg').textContent=`${nameOf(S.topic)} (일상·비즈니스·여행·긴급상황): 대화문 ${list.length}개 중 ${seen}개 학습 · ${mast}개 마스터 — 안 본 대화문과 약한 대화문 위주로 자동 선택됩니다.`;
-  $('weakBtn').disabled=!pickWeakDialogues(S.topic,S.dcount).length;
+  renderReview(st);
   estimate();renderHist();
 }
 function estimate(){
@@ -1320,14 +1353,7 @@ function pickDialogues(topic,count){
   return out;
 }
 function pickWeakDialogues(topic,count){
-  const st=loadStore();
-  return dlgsOf(topic)
-    .map(d=>({...dlgRec(st,d.id),id:d.id}))
-    .filter(r=>r.seen>0&&(r.box===1||r.box===2))
-    .sort((a,b)=>(a.box-b.box)||
-      ((a.lastSeen?Date.parse(a.lastSeen):-Infinity)-(b.lastSeen?Date.parse(b.lastSeen):-Infinity)))
-    .slice(0,Math.max(0,count))
-    .map(r=>r.id);
+  return reviewQueue(topic).due.slice(0,Math.max(0,count)).map(r=>r.id);
 }
 // (구) 패턴 선택 — 새 교육과정에서는 호출하지 않음(보존)
 function pickPatterns(topic,count){
@@ -1384,7 +1410,7 @@ $('weakBtn').onclick=()=>{
     const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
     outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
   }
-  startSession(F?buildFsiItems(dids):buildItems(dids),nameOf(S.topic)+' (약점 복습)',{topic:S.topic});
+  startSession(F?buildFsiItems(dids):buildItems(dids),nameOf(S.topic)+' (오늘 복습)',{topic:S.topic});
 };
 function startSession(list,label,opt){
   opt=opt||{};
