@@ -63,11 +63,21 @@ EOF
   if [ "$DRY" = 1 ]; then echo "--- [dry-run] $id"; echo "$PROMPT"; continue; fi
 
   LOG="$T/logs/$id.log"
-  echo "== $id 생성 중"
-  codex exec --skip-git-repo-check -s workspace-write -C "$ROOT" "$PROMPT" > "$LOG" 2>&1
-  rc=$?
-  if grep -qiE 'usage limit|rate limit|too many requests|quota|status 429|error 429|try again later' "$LOG"; then
-    echo "한도 문구 발견 — 중단 (로그: $LOG)"
+  if [ -s "$T/raw/$id.png" ]; then
+    # 지난번에 만들어 두고 올리지 못한 그림이 있으면 다시 만들지 않는다 (한도 절약)
+    echo "== $id 이미 만든 원본 사용 ($T/raw/$id.png)"
+    rc=0
+  else
+    echo "== $id 생성 중"
+    codex exec --skip-git-repo-check -s workspace-write -C "$ROOT" "$PROMPT" > "$LOG" 2>&1
+    rc=$?
+  fi
+  # 그림이 만들어졌으면 성공이다. 로그의 429 문구는 Codex가 스스로 재시도한 분당 제한일 수 있다
+  # (2026-12-22 daily-05: "try again in 142ms" 뒤 생성 성공했는데 문구만 보고 멈춤).
+  # 그림이 없을 때만 한도 문구를 보고 멈춘다.
+  if ! { [ $rc = 0 ] && [ -s "$T/raw/$id.png" ]; } && [ -f "$LOG" ] \
+     && grep -qiE 'usage limit|rate limit|too many requests|quota|status 429|error 429|try again later' "$LOG"; then
+    echo "그림 없음 + 한도 문구 발견 — 중단 (로그: $LOG)"
     python3 - "$STATE" <<'EOF'
 import json, sys, time
 p = sys.argv[1]; s = json.load(open(p)); s["last_limit_hit"] = int(time.time())
