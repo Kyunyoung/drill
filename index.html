@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>패턴 드릴 · 영어 말하기 훈련</title>
+<title>Comic Drill</title>
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--fg:#16181d;--mute:#5f6670;--line:#dfe2dc;--acc:#3d6b2f;--acc-fg:#fff;--acc2:#e6efe1;--sarah:#7a3fb0;--miller:#8a5a14;--ok:#1d7a3e;--okbg:#e3f4e8;--bad:#c0392b;--badbg:#fbe9e7;--warn:#b7791f;--shadow:0 1px 2px rgba(0,0,0,.06)}
 @media (prefers-color-scheme:dark){:root{--bg:#111311;--card:#1b1e1b;--fg:#e8eae6;--mute:#9ba297;--line:#2d322c;--acc:#86c06f;--acc-fg:#10200a;--acc2:#1f2b1b;--sarah:#c9a2f2;--miller:#e5b56c;--ok:#62d290;--okbg:#14301f;--bad:#ff8072;--badbg:#3a1a17;--warn:#f0b54a;--shadow:none}}
@@ -39,6 +39,11 @@ label.opt{display:flex;justify-content:space-between;align-items:center;gap:10px
 .warnbox{font-size:.85rem;color:var(--warn);border:1px dashed var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:12px}
 .hist{font-size:.85rem;color:var(--mute);margin:0;padding-left:18px}
 .hidden{display:none!important}
+#comic{text-align:center}
+#comicScene img{display:block;margin:auto;max-width:100%;max-height:58vh;object-fit:contain}
+#comicScene p{padding:24px 12px;border:1px dashed var(--line);border-radius:12px}
+#comicStart{margin-top:12px;width:100%;background:var(--acc);color:var(--acc-fg)}
+.steps span{min-width:0;overflow-wrap:anywhere}
 /* drill */
 .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .top .meta{flex:1;font-size:.85rem;color:var(--mute);line-height:1.3}
@@ -148,7 +153,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ 패턴 드릴 <span class="ver">dev v0.6.0</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -184,40 +189,46 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 </section>
 
 <!-- DRILL -->
-<section id="drill" class="hidden">
+<section id="drill" lang="en" class="hidden">
   <div class="top">
     <div class="meta" id="meta"></div>
-    <span class="wake hidden" id="wakeTag">화면 유지 중</span>
-    <button id="blindBtn" title="블라인드 모드">👁</button>
-    <button id="quitBtn">종료</button>
+    <span class="wake hidden" id="wakeTag">Screen awake</span>
+    <button id="blindBtn" title="Blind mode">👁</button>
+    <button id="quitBtn">Quit</button>
   </div>
   <div class="prog"><i id="progBar"></i></div>
   <div class="steps" id="steps"></div>
+  <div class="card hidden" id="comic">
+    <div id="comicScene"></div>
+    <button id="comicStart">Start practice</button>
+  </div>
+  <div id="practice">
   <div class="card" id="card">
     <div class="task"><span id="taskTxt"></span><span class="pill" id="tryPill"></span></div>
     <div id="taskBody"></div>
     <div class="chat" id="chat"></div>
-    <div class="blhint" id="blHint">블라인드 모드: 카드를 탭하면 문장이 보이고, 다시 탭하면 숨겨집니다.</div>
+    <div class="blhint" id="blHint">Blind mode: Tap to show the sentence, tap again to hide it.</div>
   </div>
   <div class="card">
     <div class="tbar" id="tbar"><i id="tfill"></i></div>
     <div class="tinfo"><span id="tleft"></span><span id="tnote"></span></div>
     <div class="mic">
-      <button id="micBtn" aria-label="마이크">🎙</button>
+      <button id="micBtn" aria-label="Microphone">🎙</button>
       <div class="st" id="micSt"></div>
     </div>
     <div class="heard" id="heard"></div>
     <div class="ctrls">
-      <button id="replayBtn">🔁 다시 듣기</button>
-      <button id="micResetBtn">🎙️ 마이크 다시 켜기</button>
-      <button id="reansBtn">🎙 다시 답하기</button>
-      <button id="skipBtn">⏭ 건너뛰기</button>
+      <button id="replayBtn">🔁 Replay</button>
+      <button id="micResetBtn">🎙️ Restart mic</button>
+      <button id="reansBtn">🎙 Try again</button>
+      <button id="skipBtn">⏭ Skip</button>
     </div>
     <form class="typer" id="typer" autocomplete="off">
-      <input id="typeIn" type="text" inputmode="text" autocapitalize="sentences" spellcheck="false" placeholder="마이크 대신 영어로 입력">
-      <button type="submit">제출</button>
+      <input id="typeIn" type="text" inputmode="text" autocapitalize="sentences" spellcheck="false" placeholder="Type your answer in English">
+      <button type="submit">Submit</button>
     </form>
     <div id="fb"></div>
+  </div>
   </div>
 </section>
 
@@ -754,15 +765,14 @@ const WORKBOOK = [
 ];
 const wbById=id=>WORKBOOK.find(w=>w.id===id)||null;
 const FSI_TYPES=['slot','trans','resp','snow'];
-const FSI_STAGES=['① 슬롯 교체','② 즉석 변형','③ 기습 응답','④ 눈덩이'];
-const FSI_CMD_KO={'Negative.':'부정문으로','Question.':'의문문으로','Perfect. Use \'yet\'.':"완료형('yet')으로",'Progressive. Use \'tomorrow\'.':"진행형('tomorrow')으로"};
+const FSI_STAGES=['① Swap','② Change','③ Reply','④ Build'];
 // 흔한 실수 교정 포인트 (오답일 때 피드백에 덧붙임)
 const FSI_TIPS=[
-  [/\b(didn'?t|did not|don'?t|doesn'?t) (sent|left|took|went|got|missed|locked|paid)\b/i,'didn\'t 뒤에는 동사원형: didn\'t sent → didn\'t send'],
-  [/\bdid (you|he|she|we|they|i) (sent|left|took|went|got|missed)\b/i,'Did 뒤에는 동사원형: Did you went → Did you go'],
-  [/\b(he|she|it) don'?t\b/i,'3인칭 단수는 doesn\'t: He don\'t → He doesn\'t'],
-  [/\bhave (you|we|they) (send|leave|take)\b/i,'완료형은 have + 과거분사: have you send → have you sent'],
-  [/\bhas (he|she) (leave|send|take)\b/i,'완료형은 has + 과거분사: has she leave → has she left']
+  [/\b(didn'?t|did not|don'?t|doesn'?t) (sent|left|took|went|got|missed|locked|paid)\b/i,'didn\'t takes the base verb: didn\'t sent → didn\'t send'],
+  [/\bdid (you|he|she|we|they|i) (sent|left|took|went|got|missed)\b/i,'Did takes the base verb: Did you went → Did you go'],
+  [/\b(he|she|it) don'?t\b/i,'3rd person singular uses doesn\'t: He don\'t → He doesn\'t'],
+  [/\bhave (you|we|they) (send|leave|take)\b/i,'Present perfect: have + past participle: have you send → have you sent'],
+  [/\bhas (he|she) (leave|send|take)\b/i,'Present perfect: has + past participle: has she leave → has she left']
 ];
 const fsiTip=said=>{for(const [re,t] of FSI_TIPS)if(re.test(said||''))return t;return '';};
 // 응답 시간(초): 교체·변형 3 · 기습 응답 2 · 눈덩이 3→6
@@ -779,6 +789,58 @@ function buildFsiItems(sids){
   }
   return out.map(x=>({...x,log:[],result:null}));
 }
+
+const COMIC_SITUATIONS = {
+  "daily-01": "A friend stayed up late and slept poorly.",
+  "daily-02": "Two friends discuss a weekend hike.",
+  "daily-03": "You are out of milk and need groceries.",
+  "daily-04": "Your friend looks tired and has a headache.",
+  "daily-05": "You meet a neighbor who just moved in.",
+  "daily-06": "You are looking for your keys at home.",
+  "business-01": "Two coworkers find a time to meet.",
+  "business-02": "You check when the sales report is due.",
+  "business-03": "Sarah calls from the sales team.",
+  "business-04": "You meet a colleague on his first day.",
+  "business-05": "The office printer has stopped working again.",
+  "business-06": "You ask for next Friday off.",
+  "travel-01": "You check in at a hotel for two nights.",
+  "travel-02": "You ask for directions to the train station.",
+  "travel-03": "A customer orders lunch at a restaurant.",
+  "travel-04": "You buy two tickets to the airport.",
+  "travel-05": "Your flight to Tokyo is delayed.",
+  "travel-06": "You ask a shop assistant for a smaller shirt.",
+  "emergency-01": "A man falls in the street and you call for help.",
+  "emergency-02": "You cannot find your passport.",
+  "emergency-03": "The fire alarm sounds and you need to get out.",
+  "emergency-04": "You feel sick after a meal.",
+  "emergency-05": "You report a stolen bag to a police officer.",
+  "emergency-06": "The power goes out and you need a flashlight.",
+  "fsi-01": "You call customer service and explain why you are calling.",
+  "fsi-02": "You ask to change a booking or an order.",
+  "fsi-03": "You ask a store employee to help you find something.",
+  "fsi-04": "You check whether a package has been sent.",
+  "fsi-05": "You check whether a caller left a message.",
+  "fsi-06": "You discuss a trip on the early train.",
+  "fsi-07": "A cashier asks about your purchase and payment.",
+  "fsi-08": "You answer questions about your order at a cafe.",
+  "fsi-09": "You meet a friend and someone asks for a chair.",
+  "fsi-10": "You missed the last train and your phone is dead.",
+  "fsi-11": "You locked yourself out in your slippers.",
+  "fsi-12": "Traffic delayed you and you lost your parking spot."
+};
+
+if(typeof window==='undefined')globalThis.window=globalThis;
+window.listComicSets = function listComicSets(){
+  return [
+    ...DIALOGUES.map(({id,lines})=>({id,title:COMIC_SITUATIONS[id],lines:lines.map(l=>l.t)})),
+    ...WORKBOOK.map(({id})=>({
+      id,title:COMIC_SITUATIONS[id],
+      lines:buildFsiItems([id]).flatMap(it=>it.q?[it.q,...it.accept]:[it.ans])
+    }))
+  ];
+};
+
+if(typeof document!=='undefined'){
 // 세트 고르기: 라운드 수만큼 훈련 종류마다 세트를 골라 ①→④ 순서로 (가중치는 대화문과 같은 방식)
 function pickFsiSets(rounds){
   const st=loadStore(),now=Date.now();
@@ -828,7 +890,7 @@ function pickWeakFsi(rounds){
   return w.sort((a,b)=>FSI_TYPES.indexOf(a.type)-FSI_TYPES.indexOf(b.type)).map(r=>r.id);
 }
 const setTitle=id=>{const W=wbById(id);if(W)return W.title;const D=dlgById(id);return D?D.lines[0].t+' …':id;};
-const STAGES=['① 듣기','② 따라하기','③ 드릴','④ 응용','⑤ 대화','⑥ 암기'];
+const STAGES=['① Listen','② Repeat','③ Drill','④ Apply','⑤ Talk','⑥ Recall'];
 const stagesOf=()=>session&&session.fsi?FSI_STAGES:STAGES;
 const PASS=0.85, MAX_TRIES=3, APP_MIN_WORDS=3, FAST=1.25;
 
@@ -959,7 +1021,7 @@ function pickVoices(){
 if(TTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
 function ttsSpeak(text,who,rate){
   return new Promise(res=>{
-    if(!TTS||NOTTS()){if(TTS)dbg('tts 생략(notts) '+text.slice(0,30));setTimeout(res,300+text.length*40/rate);return;} // 진단용: #debug-notts 면 음성 출력 없이 진행
+    if(!TTS||NOTTS()){if(TTS)dbg('tts skipped(notts) '+text.slice(0,30));setTimeout(res,300+text.length*40/rate);return;} // 진단용: #debug-notts 면 음성 출력 없이 진행
     let done=false,tries=0,t=0,st=0,u=null;
     function fin(why){if(done)return;done=true;clearTimeout(t);clearTimeout(st);if(window.__utt===u)window.__utt=null;dbg('tts '+why);res();}
     function go(){
@@ -974,13 +1036,13 @@ function ttsSpeak(text,who,rate){
       speechSynthesis.speak(u);
       // iOS: 마이크 사용 직후 speak가 조용히 무시되는 경우 → 1.2초 안에 시작 안 하면 큐를 비우고 1회 재시도
       if(IOS&&tries===0)st=setTimeout(()=>{
-        if(done)return;tries++;dbg('tts 시작 안 됨 → 재시도');
+        if(done)return;tries++;dbg('tts stalled → retry');
         u.onend=u.onerror=u.onstart=null;try{speechSynthesis.cancel();}catch(e){}
         setTimeout(()=>{if(!done)go();},200);
       },1200);
     }
     const kick=()=>{t=setTimeout(()=>fin('timeout'),4500+text.length*120/rate);go();};
-    if(IOS&&(speechSynthesis.speaking||speechSynthesis.pending)){dbg('tts 대기열 정리');try{speechSynthesis.cancel();}catch(e){}setTimeout(kick,200);}
+    if(IOS&&(speechSynthesis.speaking||speechSynthesis.pending)){dbg('tts clear queue');try{speechSynthesis.cancel();}catch(e){}setTimeout(kick,200);}
     else kick();
   });
 }
@@ -1053,7 +1115,7 @@ const DBG=/debug/.test(location.hash+location.search);let dbgBox=null;
 function NOTTS(){return /notts/i.test(location.hash+location.search);}
 function dbg(m){if(!DBG)return;if(!dbgBox){dbgBox=document.createElement('pre');dbgBox.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:32vh;overflow:auto;margin:0;padding:6px 8px;font:11px/1.35 monospace;background:rgba(0,0,0,.85);color:#9f9;z-index:9999;white-space:pre-wrap';document.body.appendChild(dbgBox);}
   const t=new Date().toTimeString().slice(3,8);dbgBox.textContent+=t+' '+m+'\n';dbgBox.scrollTop=1e9;}
-if(DBG)addEventListener('load',()=>dbg('주소='+location.hash+location.search+' 음성='+(NOTTS()?'끔':'켬')+' | iOS='+IOS+' audioSession='+(navigator.audioSession?navigator.audioSession.type:'없음')+' | '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90)));
+if(DBG)addEventListener('load',()=>dbg('URL='+location.hash+location.search+' voice='+(NOTTS()?'off':'on')+' | iOS='+IOS+' audioSession='+(navigator.audioSession?navigator.audioSession.type:'none')+' | '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90)));
 let micOK=!!SR;
 let rec=null,ans=null; // ans: 현재 응답 대기 상태
 
@@ -1154,12 +1216,6 @@ function audioManifest(){
   return out;
 }
 window.audioManifest=audioManifest;
-function hint(c){
-  const H={'Ask me.':'질문형으로','Make it negative.':'부정형으로','Make it past.':'과거형으로','Make it polite.':'더 공손하게','Make it a statement.':'평서문으로','Make it plural.':'복수(두 장)로','Make it a command.':'명령문으로','Make it positive.':'긍정형으로'};
-  if(H[c])return H[c];
-  const m=c.match(/^Use '(.+)'\.$/);
-  return m?`'${m[1]}'을(를) 써서`:'명령대로 바꿔서';
-}
 
 // ───────── 학습 기록 (localStorage "drill.v1") ─────────
 const STORE_KEY='drill.v1';
@@ -1262,7 +1318,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.6.0',FEEDBACK_TO='';
+const VERSION='v0.7.0',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1395,21 +1451,11 @@ $('startBtn').onclick=()=>{
   if(USE_W){try{if(!wCtx){wCtx=new (window.AudioContext||window.webkitAudioContext)();}wCtx.resume().then(()=>setTimeout(()=>{try{if(!wRec)wCtx.suspend();}catch(e){}},300));}catch(e){}wLoad().catch(()=>{});} // 탭 안에서 오디오 잠금 해제 + 모델 미리 받기
   const F=S.topic==='fsi',dids=F?pickFsiSets(S.dcount):pickDialogues(S.topic,S.dcount);
   if(!dids.length)return;
-  if(TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
-    if(speechSynthesis.speaking||speechSynthesis.pending)hush();
-    const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
-    outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
-  }
   startSession(F?buildFsiItems(dids):buildItems(dids),nameOf(S.topic),{topic:S.topic});
 };
 $('weakBtn').onclick=()=>{
   const F=S.topic==='fsi',dids=F?pickWeakFsi(S.dcount):pickWeakDialogues(S.topic,S.dcount);
   if(!dids.length)return;
-  if(TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
-    if(speechSynthesis.speaking||speechSynthesis.pending)hush();
-    const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
-    outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
-  }
   startSession(F?buildFsiItems(dids):buildItems(dids),nameOf(S.topic)+' (오늘 복습)',{topic:S.topic});
 };
 function startSession(list,label,opt){
@@ -1444,7 +1490,7 @@ function wakeOff(){
 document.addEventListener('visibilitychange',()=>{if(wakeWant&&document.visibilityState==='visible')wakeOn();});
 
 // ───────── 블라인드: 숨김 상태에서는 실제 문장을 DOM에 넣지 않음 ─────────
-const LOCK='🔒 듣고 답하세요';
+const LOCK='🔒 Listen and answer';
 let secrets=[],revealed=false;
 const isBlind=()=>document.body.classList.contains('blind');
 function paintSecret(x){x.el.innerHTML=(x.force||(!x.hide&&(!isBlind()||revealed)))?x.html:`<span class="lock">${esc(x.lock)}</span>`;}
@@ -1454,7 +1500,7 @@ function lenClass(t){return t.length>80?' xlong':t.length>52?' long':'';}
 
 // ───────── 드릴 진행 ─────────
 const chat=$('chat');
-const HIDE_LOCK='🔒 외워서 말하세요';
+const HIDE_LOCK='🔒 Speak from memory';
 // opt: {aid, rate, secret(블라인드 규칙), hide(항상 숨김)}
 function addLine(who,text,opt){
   opt=opt||{};
@@ -1477,33 +1523,33 @@ function posOf(it){const g=items.filter(x=>x.did===it.did&&x.kind===it.kind&&x.r
 function renderItem(){
   const it=items[idx],D=dlgById(it.did);
   const dids=[...new Set(items.map(x=>x.did))];
-  $('meta').innerHTML=`<b>${esc(TOPIC_NAME[it.topic]||it.topic)}</b> · ${it.fsi?'세트':'대화문'} ${dids.indexOf(it.did)+1}/${dids.length}<br>문항 ${idx+1}/${items.length}`;
+  $('meta').innerHTML=`<b>${esc(it.fsi?"Workbook":it.topic)}</b> · ${it.fsi?'Set':'Dialogue'} ${dids.indexOf(it.did)+1}/${dids.length}<br>Item ${idx+1}/${items.length}`;
   $('progBar').style.width=(idx/items.length*100)+'%';
   [...$('steps').children].forEach((s,i)=>{s.className=i===it.stage?'cur':i<it.stage?'done':'';});
   const [p,n]=posOf(it),pn=`(${p}/${n})`;
   // 실제 문장은 변수(qHTML)에만 두고, DOM에는 secret()이 상태에 따라 넣는다
   let task='',qText=it.ans||'',qHTML=esc(it.ans||''),pre='',sec={};
   if(it.kind==='listen'){task='Listen';qText='Listen';qHTML='🎧 Listen';sec={force:true};}
-  else if(it.kind==='imitate'){task=it.buildup?'뒤에서부터 듣고 따라 말하세요':it.k===0?`듣고 바로 따라 말하세요 · 줄 ${it.line+1}/${D.lines.length}`:`더 빠르게 따라 말하세요 · 줄 ${it.line+1}/${D.lines.length}`;}
-  else if(it.kind==='role'){task=`역할 연기 — 당신은 ${ROLE_NAME[it.role]} ${pn}`;sec={hide:true,lock:HIDE_LOCK};}
-  else if(it.kind==='final'){task=`대본 없이 전체 대화 · 줄 ${it.line+1}/${D.lines.length}`;sec={hide:true,lock:HIDE_LOCK};}
-  else if(it.kind==='rep'){task='반복 — 듣고 따라 말하세요';}
-  else if(it.kind==='sub'){task=`큐로 바꿔 말하세요 ${pn}`;qText=it.m;qHTML=esc(it.m).replace(esc(it.slot),`<mark>${esc(it.slot)}</mark>`);pre=`<div style="margin-bottom:8px">큐: <span class="cue">${esc(it.cue)}</span></div>`;}
-  else if(it.kind==='trans'){task=`${hint(it.cmd)} 바꿔 말하세요 ${pn}`;qText=it.m;qHTML=esc(it.m);pre=`<div style="margin-bottom:8px">명령: <span class="cue">${esc(it.cmd)}</span></div>`;}
-  else if(it.kind==='adapt'){task=`새 큐로 해당 줄을 바꿔 말하세요 ${pn}`;qText=it.m;qHTML=esc(it.m);pre=`<div style="margin-bottom:8px">큐: <span class="cue">${esc(it.cmd)}</span></div>`;}
-  else if(it.kind==='comm'){task=`질문에 자유롭게 영어로 답하세요 (${APP_MIN_WORDS}단어 이상) ${pn}`;qText=it.q;qHTML=esc(it.q);}
+  else if(it.kind==='imitate'){task=it.buildup?'Repeat from the end':it.k===0?`Listen and repeat · line ${it.line+1}/${D.lines.length}`:`Repeat faster · line ${it.line+1}/${D.lines.length}`;}
+  else if(it.kind==='role'){task=`Role play — You are ${ROLE_NAME[it.role]} ${pn}`;sec={hide:true,lock:HIDE_LOCK};}
+  else if(it.kind==='final'){task=`Recite from memory · line ${it.line+1}/${D.lines.length}`;sec={hide:true,lock:HIDE_LOCK};}
+  else if(it.kind==='rep'){task='Repeat — Listen and repeat';}
+  else if(it.kind==='sub'){task=`Replace the highlighted words ${pn}`;qText=it.m;qHTML=esc(it.m).replace(esc(it.slot),`<mark>${esc(it.slot)}</mark>`);pre=`<div style="margin-bottom:8px">Cue: <span class="cue">${esc(it.cue)}</span></div>`;}
+  else if(it.kind==='trans'){task=`Change the sentence ${pn}`;qText=it.m;qHTML=esc(it.m);pre=`<div style="margin-bottom:8px">Instruction: <span class="cue">${esc(it.cmd)}</span></div>`;}
+  else if(it.kind==='adapt'){task=`Change the line using the cue ${pn}`;qText=it.m;qHTML=esc(it.m);pre=`<div style="margin-bottom:8px">Cue: <span class="cue">${esc(it.cmd)}</span></div>`;}
+  else if(it.kind==='comm'){task=`Answer in English (${APP_MIN_WORDS}+ words) ${pn}`;qText=it.q;qHTML=esc(it.q);}
   else if(it.fsi){
     const kn=`(${it.k+1}/${it.n})`;
     if(it.kind==='fslot'){
-      if(!it.k){task=`슬롯 교체 — 뼈대 문장을 듣고 따라 말하세요 ${kn}`;qHTML=esc(it.ans).replace(esc(it.fill),`<mark>${esc(it.fill)}</mark>`);}
-      else{task=`큐를 끝 슬롯에 넣어 문장 전체를 말하세요 ${kn}`;qText=it.frame;qHTML=esc(it.frame).replace('[ ]','<mark>[ ]</mark>');pre=`<div style="margin-bottom:8px">큐: <span class="cue">${esc(it.cue)}</span></div>`;}
+      if(!it.k){task=`Swap — Listen and repeat ${kn}`;qHTML=esc(it.ans).replace(esc(it.fill),`<mark>${esc(it.fill)}</mark>`);}
+      else{task=`Say the full sentence with the cue at the end ${kn}`;qText=it.frame;qHTML=esc(it.frame).replace('[ ]','<mark>[ ]</mark>');pre=`<div style="margin-bottom:8px">Cue: <span class="cue">${esc(it.cue)}</span></div>`;}
     }else if(it.kind==='ftrans'){
-      if(!it.k)task=`즉석 변형 — 기본 문장을 듣고 따라 말하세요 ${kn}`;
-      else{task=`${FSI_CMD_KO[it.cmd]||'명령대로'} 바로 바꿔 말하세요 ${kn}`;qText=it.base;qHTML=esc(it.base);pre=`<div style="margin-bottom:8px">명령: <span class="cue">${esc(it.cmd)}</span></div>`;}
-    }else if(it.kind==='fresp'){task=`기습 응답 — 질문을 듣고 2초 안에 답하세요 ${kn}`;qText=it.q;qHTML=esc(it.q);}
+      if(!it.k)task=`Change — Listen and repeat ${kn}`;
+      else{task=`Change the sentence ${kn}`;qText=it.base;qHTML=esc(it.base);pre=`<div style="margin-bottom:8px">Instruction: <span class="cue">${esc(it.cmd)}</span></div>`;}
+    }else if(it.kind==='fresp'){task=`Quick reply — Answer within 2 seconds ${kn}`;qText=it.q;qHTML=esc(it.q);}
     else if(it.kind==='fsnow'){
-      if(!it.k)task=`눈덩이 — 핵 문장을 따라 말하세요 ${kn}`;
-      else{task=`앞 문장에 덧붙여 더 길게 말하세요 ${kn}`;qText=it.prev;qHTML=esc(it.prev);pre=`<div style="margin-bottom:8px">덧붙이기: <span class="cue">+ ${esc(it.add)}</span></div>`;}
+      if(!it.k)task=`Build — Repeat the short sentence ${kn}`;
+      else{task=`Extend the sentence ${kn}`;qText=it.prev;qHTML=esc(it.prev);pre=`<div style="margin-bottom:8px">Add: <span class="cue">+ ${esc(it.add)}</span></div>`;}
     }
   }
   secrets=[];revealed=false;
@@ -1517,7 +1563,7 @@ function renderItem(){
 }
 function updatePill(){
   const it=items[idx];if(!it)return;
-  $('tryPill').textContent=it.kind==='listen'?'듣기':it.echo?'따라 말하기':`시도 ${Math.min(it.log.length+1,it.max||MAX_TRIES)}/${it.max||MAX_TRIES}`;
+  $('tryPill').textContent=it.kind==='listen'?'Listen':it.echo?'Repeat':`Try ${Math.min(it.log.length+1,it.max||MAX_TRIES)}/${it.max||MAX_TRIES}`;
 }
 // 문항 시작(또는 다시 듣기) 때 재생할 순서: [who, text, opt]
 function promptSteps(it,replay){
@@ -1577,11 +1623,43 @@ function promptSteps(it,replay){
   return s;
 }
 async function playSteps(steps,tk){for(const [w,t,o] of steps){await say(w,t,tk,o);if(tk!==tok)return false;}return true;}
-async function runItem(replay){
+function showComic(id){
+  phase='comic';
+  const scene=$('comicScene'),img=document.createElement('img');
+  img.loading='lazy';
+  img.alt=COMIC_SITUATIONS[id];
+  img.onerror=()=>{
+    const box=document.createElement('p'),heading=document.createElement('strong');
+    heading.textContent='Comic coming soon';
+    box.append(heading,document.createElement('br'),img.alt);
+    img.replaceWith(box);
+  };
+  scene.replaceChildren(img);
+  $('practice').classList.add('hidden');
+  $('comic').classList.remove('hidden');
+  img.src=`comics/${id}.webp`;
+  window.scrollTo(0,0);
+}
+$('comicStart').onclick=()=>{
+  if(phase!=='comic')return;
+  $('comic').classList.add('hidden');
+  $('practice').classList.remove('hidden');
+  if(idx===0&&TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
+    if(speechSynthesis.speaking||speechSynthesis.pending)hush();
+    const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
+    outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
+  }
+  runItem(false,true);
+};
+async function runItem(replay,started){
   const tk=++tok;stopAnswer();hush();
   if(idx>=items.length){finish();return;}
   const it=items[idx];
   if(!replay)renderItem();else{chat.innerHTML='';$('heard').textContent='';}
+  if(!started&&!replay&&(idx===0||items[idx-1].did!==it.did)){
+    showComic(it.did);
+    return;
+  }
   phase='prompt';setMic('speak');
   if(!await playSteps(promptSteps(it,replay),tk))return;
   if(it.kind==='listen'){
@@ -1601,16 +1679,16 @@ function next(){
 // ───────── 응답 대기 / 타이머 / 인식 ─────────
 function setMic(st,msg){
   const b=$('micBtn'),t=$('micSt');b.classList.toggle('listen',st==='listen');
-  const M={speak:'🔊 듣는 중… (교관/원어민 말하는 중)',listen:'🎙 말하세요 — 끝나면 자동 채점',idle:'마이크 버튼을 눌러 답하세요',typing:'⌨️ 입력 중 — 타이머 일시정지',nomic:'⌨️ 아래 입력창에 영어로 답하세요',feedback:''};
+  const M={speak:'🔊 Listen… (Coach/speaker)',listen:'🎙 Speak now — Scoring starts when you finish',idle:'Tap the mic to answer',typing:'⌨️ Typing — Timer paused',nomic:'⌨️ Type your answer in English below',feedback:''};
   t.textContent=msg||M[st]||'';
   b.disabled=st==='speak'||st==='feedback';
 }
 function setTimer(frac,secs){
   const bar=$('tbar');
-  if(frac===null){const L=limOf(items[idx]);bar.classList.add('off');bar.classList.remove('low');$('tfill').style.width='100%';$('tleft').textContent=L?`제한 ${L}초${items[idx]&&items[idx].lim?' (자동)':''}`:'시간 제한 없음';$('tnote').textContent='';return;}
+  if(frac===null){const L=limOf(items[idx]);bar.classList.add('off');bar.classList.remove('low');$('tfill').style.width='100%';$('tleft').textContent=L?`Limit ${L}s${items[idx]&&items[idx].lim?' (auto)':''}`:'No time limit';$('tnote').textContent='';return;}
   bar.classList.remove('off');bar.classList.toggle('low',frac<0.3);
   $('tfill').style.width=(Math.max(0,frac)*100)+'%';
-  $('tleft').textContent=secs!=null?`남은 시간 ${secs.toFixed(1)}초`:'';
+  $('tleft').textContent=secs!=null?`Time left ${secs.toFixed(1)}s`:'';
 }
 // 응답 제한 시간: 워크북 문항은 문항별 고정(lim), 그 밖에는 홈 설정
 const limOf=it=>it&&it.lim?it.lim:S.limit;
@@ -1628,7 +1706,7 @@ function tick(){
   setTimer(left/(ans.lim*1000),Math.max(0,left/1000));
   if(left<=0){
     // 워크북: 시간이 끝날 때 이미 말하고 있었으면 인식 결과를 1.5초만 더 기다림
-    if(!USE_W&&ans.interim&&!ans.grace&&items[idx]&&items[idx].fsi){ans.grace=true;ans.end=performance.now()+1500;$('tnote').textContent='말하는 중 — 인식 기다리는 중';ans.raf=requestAnimationFrame(tick);return;}
+    if(!USE_W&&ans.interim&&!ans.grace&&items[idx]&&items[idx].fsi){ans.grace=true;ans.end=performance.now()+1500;$('tnote').textContent='Speaking — Waiting for recognition';ans.raf=requestAnimationFrame(tick);return;}
     if(USE_W&&(ans.transcribing||(wRec&&wRec.hasSpeech()))){if(wRec)wRec.finish();return;} // 말하는 중/인식 중이면 결과로 채점
     const said=ans.interim;evaluate(said?[said]:[],'timeout');return;}
   ans.raf=requestAnimationFrame(tick);
@@ -1636,7 +1714,7 @@ function tick(){
 function pauseAnswer(){
   if(!ans||ans.paused)return;
   ans.paused=true;cancelAnimationFrame(ans.raf);killRec();
-  $('tnote').textContent='일시정지';setMic('typing');
+  $('tnote').textContent='Paused';setMic('typing');
 }
 function resumeAnswer(){
   if(!ans||!ans.paused)return;
@@ -1655,8 +1733,8 @@ function getIosRec(){
     document.body.appendChild(f);
     const W=f.contentWindow,C=W&&(W.SpeechRecognition||W.webkitSpeechRecognition);
     if(!C)throw new Error('no SR in iframe');
-    r=new C();dbg('iframe 인식기 생성');
-  }catch(e){dbg('iframe 인식기 실패 → 기본 '+e.message);if(f)f.remove();f=null;r=new SR();}
+    r=new C();dbg('iframe recognizer created');
+  }catch(e){dbg('iframe recognizer failed → default '+e.message);if(f)f.remove();f=null;r=new SR();}
   iosRec=r;
   r.addEventListener('end',()=>{iosRecRunning=false;recBusyUntil=0;if(f)setTimeout(()=>f.remove(),800);});
   return r;
@@ -1665,8 +1743,8 @@ let recBusyUntil=0;
 // iOS: 교관 음성(TTS)이 나온 뒤엔 마이크 입력이 무음으로 들어와 인식 결과가 없음 → 인식 전에 getUserMedia로 입력 경로를 다시 열어 둠
 let micStream=null;
 function iosPrime(){const md=navigator.mediaDevices;if(!(md&&md.getUserMedia))return Promise.resolve();
-  return md.getUserMedia({audio:true}).then(st=>{micStream=st;dbg('mic 경로 열기 ok');}).catch(e=>dbg('mic 경로 열기 실패 '+e.name));}
-function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;dbg('mic 경로 닫기');}} // iOS: 이전 인식이 완전히 끝나기 전에 새로 열면 소리는 받는데 결과가 안 나오다 audio-capture 오류가 남
+  return md.getUserMedia({audio:true}).then(st=>{micStream=st;dbg('mic opened ok');}).catch(e=>dbg('mic open failed '+e.name));}
+function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;dbg('mic closed');}} // iOS: 이전 인식이 완전히 끝나기 전에 새로 열면 소리는 받는데 결과가 안 나오다 audio-capture 오류가 남
 
 // ───────── 아이폰: 기기 안에서 Whisper로 음성 인식 (v0.2.0) ─────────
 // 아이폰 사파리의 웹 음성 인식은 페이지당 첫 번째만 작동 → 아이폰은 녹음 + 기기 내 Whisper(tiny.en)로 인식.
@@ -1687,7 +1765,7 @@ function wLoad(onProg){
     for(const c of W_TRY){
       const files={};
       try{
-        dbg('whisper 불러오는 중 ('+c.name+')');
+        dbg('whisper loading ('+c.name+')');
         const T=await import(c.lib);
         T.env.allowLocalModels=false;
         try{const w=T.env.backends.onnx.wasm;w.numThreads=1;w.proxy=false;}catch(e){}
@@ -1697,8 +1775,8 @@ function wLoad(onProg){
               let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}
               if(onProg&&t)onProg(l/t);}
           }}));
-        dbg('whisper 준비 완료 ('+c.name+')');return wPipe;
-      }catch(e){last=e;dbg('whisper '+c.name+' 실패: '+(e&&e.message||e));}
+        dbg('whisper ready ('+c.name+')');return wPipe;
+      }catch(e){last=e;dbg('whisper '+c.name+' failed: '+(e&&e.message||e));}
     }
     throw last||new Error('whisper load failed');
   })().catch(e=>{wLoading=null;throw e;});
@@ -1723,7 +1801,7 @@ async function wListen(cb){
   const chunks=[];let speech=false,lastLoud=0,done=false,pre=[];
   const w={hasSpeech:()=>speech};
   function cleanup(){try{proc.onaudioprocess=null;proc.disconnect();src.disconnect();}catch(e){}st.getTracks().forEach(t=>t.stop());
-    try{ctx.suspend();}catch(e){} audioMode('playback'); dbg('w 녹음 종료 → 출력 모드'); } // 녹음이 끝나면 오디오를 출력 모드로 되돌려 교관 음성이 나오게
+    try{ctx.suspend();}catch(e){} audioMode('playback'); dbg('w recording stopped → playback'); } // 녹음이 끝나면 오디오를 출력 모드로 되돌려 교관 음성이 나오게
   function finish(){
     if(done)return;done=true;cleanup();if(wRec===w)wRec=null;
     if(!speech){cb.end(null);return;}
@@ -1776,9 +1854,9 @@ function startRec(){
   if(USE_W){ // 아이폰: Whisper 경로
     (async()=>{
       if(!wPipe){
-        setMic('idle','🧠 음성 인식 준비 중…');
-        try{await wLoad(p=>{if(turnOn())setMic('idle','🧠 음성 인식 모델 내려받는 중 '+Math.round(p*100)+'% (처음 한 번만)');});}
-        catch(e){micOK=false;setMic('nomic','🚫 음성 인식을 불러오지 못했어요 — 아래 입력창을 사용하세요');return;}
+        setMic('idle','🧠 Preparing speech recognition…');
+        try{await wLoad(p=>{if(turnOn())setMic('idle','🧠 Downloading speech model '+Math.round(p*100)+'% (first use only)');});}
+        catch(e){micOK=false;setMic('nomic','🚫 Speech recognition failed to load — Type below');return;}
       }
       if(!turnOn()||wRec)return;
       try{
@@ -1786,10 +1864,10 @@ function startRec(){
           speech:()=>dbg('w speech'),
           end:async audio=>{
             if(ans!==a)return;
-            if(!audio){dbg('w 말소리 없음');return;}
-            a.transcribing=true;setMic('listen','🧠 인식 중…');
+            if(!audio){dbg('w no speech');return;}
+            a.transcribing=true;setMic('listen','🧠 Transcribing…');
             let text='';const t0=performance.now();
-            try{const out=await wPipe(audio);text=((out&&out.text)||'').trim();}catch(e){dbg('w 인식 오류 '+(e&&e.message));}
+            try{const out=await wPipe(audio);text=((out&&out.text)||'').trim();}catch(e){dbg('w recognition error '+(e&&e.message));}
             a.transcribing=false;
             dbg('w result "'+text+'" '+Math.round(performance.now()-t0)+'ms');
             if(ans!==a)return;
@@ -1797,29 +1875,29 @@ function startRec(){
             else if(turnOn())startRec();
           }
         });
-        dbg('w 녹음 시작');
-        if(turnOn())setMic('listen','🎙️ 듣는 중 — 영어로 말하세요 (말이 끝나면 자동 인식)');else wStop();
-      }catch(e){dbg('w 마이크 오류 '+(e&&e.name));micOK=false;setMic('nomic','🚫 마이크를 쓸 수 없습니다 — 아래 입력창에 영어로 답하세요');}
+        dbg('w recording started');
+        if(turnOn())setMic('listen','🎙️ Listening — Speak in English (Automatic transcription)');else wStop();
+      }catch(e){dbg('w mic error '+(e&&e.name));micOK=false;setMic('nomic','🚫 Microphone unavailable — Type your answer in English below');}
     })();
     return;
   }
   function giveUp(){
     killRec();
-    const msg='마이크가 계속 꺼져요. 아래 입력창을 사용하세요.';
+    const msg='The microphone keeps disconnecting. Type below.';
     $('heard').textContent=msg;setMic('idle',msg);
   }
   function open(){
     dropRec();
     if(IOS&&(iosRecRunning||Date.now()<recBusyUntil)){ // 이전 인식이 완전히 끝날 때까지 대기 (최대 3초)
       if(!waitSince)waitSince=Date.now();
-      if(Date.now()-waitSince>3000){dbg('이전 인식 강제 종료');try{iosRec&&iosRec.abort();}catch(e){}iosRec=null;iosRecRunning=false;recBusyUntil=0;}
-      else{dbg('이전 인식 종료 대기');setTimeout(()=>{if(turnOn()&&!rec)open();},200);return;}
+      if(Date.now()-waitSince>3000){dbg('abort previous recognition');try{iosRec&&iosRec.abort();}catch(e){}iosRec=null;iosRecRunning=false;recBusyUntil=0;}
+      else{dbg('waiting for previous recognition');setTimeout(()=>{if(turnOn()&&!rec)open();},200);return;}
     }
     waitSince=0;
     if(IOS&&!primed){primed=true;iosPrime().then(()=>{if(turnOn()&&!rec)open();});return;}
     let r;try{r=IOS?getIosRec():new SR();}catch(e){micOK=false;killRec();setMic('nomic');return;}
     rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=IOS; // iOS: continuous=false면 결과 없이 바로 끝나는 경우가 많음
-    r.onstart=()=>{dbg('start');if(rec===r)setState('listening','🎙️ 듣는 중 — 영어로 말하세요');};
+    r.onstart=()=>{dbg('start');if(rec===r)setState('listening','🎙️ Listening — Speak in English');};
     r.onaudiostart=()=>dbg('audiostart');r.onspeechstart=()=>dbg('speechstart');
     r.onresult=e=>{
       if(rec!==r||ans!==a)return;
@@ -1831,7 +1909,7 @@ function startRec(){
           if(!(alive(r)&&a.interim))return;
           dbg('silence → stop'); // stop() → onend에서 채점 (abort 대신 정상 종료)
           try{r.stop();}catch(e){}
-          setTimeout(()=>{if(rec===r&&ans===a&&a.interim){dbg('end 없음 → 채점');dropRec();evaluate([a.interim],'voice');}},900);
+          setTimeout(()=>{if(rec===r&&ans===a&&a.interim){dbg('end missing → score');dropRec();evaluate([a.interim],'voice');}},900);
         },2000); // v0.1.12: 1.3초는 문장 중간 쉼에도 끊겨서 2초로
       }
       if(res.length&&res[res.length-1].isFinal){
@@ -1843,9 +1921,9 @@ function startRec(){
       dbg('error '+e.error);
       if(rec!==r)return;
       if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-        micOK=false;killRec();setMic('nomic','🚫 마이크를 쓸 수 없습니다 — 아래 입력창에 영어로 답하세요');
+        micOK=false;killRec();setMic('nomic','🚫 Microphone unavailable — Type your answer in English below');
       }else if(e.error!=='no-speech'&&e.error!=='aborted'){
-        setState('error',`마이크 오류: ${e.error} (자동 재시도)`);
+        setState('error',`Microphone error: ${e.error} (retrying)`);
       }
     };
     r.onend=()=>{
@@ -1854,15 +1932,15 @@ function startRec(){
       if(a.interim){rec=null;evaluate([a.interim],'voice');return;}
       fails++;
       if(fails>12){giveUp();return;}
-      setState('reconnect',`마이크 재연결 중… (${fails})`);
+      setState('reconnect',`Reconnecting microphone… (${fails})`);
       setTimeout(()=>{if(alive(r))open();},fails<=2?250:800);
     };
-    setState('connecting','마이크 켜는 중…');
+    setState('connecting','Starting microphone…');
     audioMode('play-and-record');
     try{if(IOS)iosRecRunning=true;r.start();dbg('rec.start');}
     catch(e){
-      if(IOS)iosRecRunning=false;dbg('start 실패 '+(e&&e.name||''));
-      setState('startfail','마이크 시작 실패 — 재시도 중…');
+      if(IOS)iosRecRunning=false;dbg('start failed '+(e&&e.name||''));
+      setState('startfail','Microphone failed to start — Retrying…');
       setTimeout(()=>{
         if(!alive(r))return;
         fails++;
@@ -1894,8 +1972,8 @@ function beep(){
 function diffHTML(exp,said){
   const a=norm(exp),b=norm(said),[A,B]=lcsMark(a,b);
   const e=a.map((w,i)=>A[i]?`<span class="hit">${esc(w)}</span>`:`<span class="miss">${esc(w)}</span>`).join(' ');
-  const s=b.length?b.map((w,i)=>B[i]?esc(w):`<span class="extra">${esc(w)}</span>`).join(' '):'(응답 없음)';
-  return `<div class="d">정답: ${e}</div><div class="d">내 답: ${s}</div>`;
+  const s=b.length?b.map((w,i)=>B[i]?esc(w):`<span class="extra">${esc(w)}</span>`).join(' '):'(No response)';
+  return `<div class="d">Answer: ${e}</div><div class="d">Your answer: ${s}</div>`;
 }
 // 틀린 단어 수집(단어장): 정답에서 빠진 내용어
 const STOP=new Set('a an the to of in on at for and or but is am are was were be been do does did not i you he she it we they me my your his her our their this that these those there here can could will would should shall may have has had just so too very some any with from by as if then please yes no okay oh how what where when why who which'.split(' '));
@@ -1911,14 +1989,14 @@ async function evaluate(alts,reason){
   stopAnswer();hush();
   const tk=++tok;phase='feedback';setMic('feedback');setTimer(null);
   const it=items[idx],r=judge(it,alts),fb=$('fb');
-  if(reason==='timeout'&&!r.said)r.why='시간 초과';
+  if(reason==='timeout'&&!r.said)r.why='Time is up';
   $('heard').textContent=r.said?`“${r.said}”`:'';
-  const pct=r.score!=null?` · 일치율 ${Math.round(r.score*100)}%`:'';
+  const pct=r.score!=null?` · Match ${Math.round(r.score*100)}%`:'';
   const memo=hidden(it);
   // 암기: 2회 실패 뒤 모델 듣고 따라 말하기 → 결과와 상관없이 다음 줄
   if(it.echo){
     it.echo=false;it.echoOk=r.ok;
-    fb.innerHTML=`<div class="fb ${r.ok?'ok':'bad'}"><div class="t">${r.ok?'✅ 따라 말하기 성공':'❌ 따라 말하기'}${pct}</div></div>`;
+    fb.innerHTML=`<div class="fb ${r.ok?'ok':'bad'}"><div class="t">${r.ok?'✅ Repeat successful':'❌ Repeat'}${pct}</div></div>`;
     await say('M',r.ok?'Good.':'Moving on.',tk);
     await wait(300);if(tk===tok)next();
     return;
@@ -1927,7 +2005,7 @@ async function evaluate(alts,reason){
   if(!r.ok)noteMissed(it,r.said);
   if(r.ok){
     it.result=it.log.length===1?'first':'retry';
-    fb.innerHTML=`<div class="fb ok"><div class="t">✅ 정답${pct}${it.kind==='comm'?` · ${r.words}단어`:''}</div></div>`;
+    fb.innerHTML=`<div class="fb ok"><div class="t">✅ Correct${pct}${it.kind==='comm'?` · ${r.words} words`:''}</div></div>`;
     if(it.kind==='comm')await say('S',reaction(r.said),tk);
     else if(!memo)await say('M',pick(['Good.','Correct.','Outstanding.','Well done.']),tk);
     await wait(memo?150:350);if(tk===tok)next();
@@ -1935,18 +2013,18 @@ async function evaluate(alts,reason){
   }
   let why=r.why||'';
   if(!why){
-    if(!r.said)why='응답 없음';
-    else if(it.kind==='comm')why=!r.en?'영어로 답하세요':`${APP_MIN_WORDS}단어 이상으로 답하세요 (${r.words}단어)`;
-    else if(r.bad)why='흔한 문법 실수';
-    else if(!r.cueOK)why=`큐 “${it.cue}”가 들어가지 않았어요`;
-    else why='일치율 85% 미만';
+    if(!r.said)why='No response';
+    else if(it.kind==='comm')why=!r.en?'Answer in English':`${APP_MIN_WORDS}+ words required (${r.words} words)`;
+    else if(r.bad)why='Check your grammar';
+    else if(!r.cueOK)why=`Missing cue “${it.cue}”`;
+    else why='Match below 85% ';
   }
   if(it.fsi&&r.said){const tip=fsiTip(r.said);if(tip)why+=` · 💡 ${tip}`;}
   const last=it.log.length>=(it.max||MAX_TRIES);
-  const head=last?(it.kind==='role'?'오답 — 모델 문장을 듣고 따라 말하세요':'오답 — 다음 문항으로'):'오답';
+  const head=last?(it.kind==='role'?'Incorrect — Listen and repeat':'Incorrect — Moving on'):'Incorrect';
   const showDiff=!memo&&it.kind!=='comm'&&r.said;
   fb.innerHTML=`<div class="fb bad"><div class="t">❌ ${head}${pct}</div><div class="d">${esc(why)}</div>${showDiff?diffHTML(r.exp||it.ans,r.said):''}</div>`+
-    (it.kind!=='comm'&&!memo?`<div class="ansbox" id="tip"><small>정답</small><span id="re"></span></div>`:'');
+    (it.kind!=='comm'&&!memo?`<div class="ansbox" id="tip"><small>Answer</small><span id="re"></span></div>`:'');
   if($('re'))secret($('re'),esc((it.accept||[it.ans]).join(' / ')),{force:last});
   if(!last){
     updatePill();
@@ -1986,15 +2064,15 @@ $('micBtn').onclick=()=>{
   if(phase!=='answer')return;
   if(!ans){startAnswer();return;}
   if(ans.paused){resumeAnswer();return;}
-  if(USE_W&&wRec){if(wRec.hasSpeech()){wRec.finish();setMic('listen','🧠 인식 중…');}return;}
-  if(rec){try{rec.stop();}catch(e){}setMic('listen','처리 중…');}
+  if(USE_W&&wRec){if(wRec.hasSpeech()){wRec.finish();setMic('listen','🧠 Transcribing…');}return;}
+  if(rec){try{rec.stop();}catch(e){}setMic('listen','Processing…');}
   else startRec();
 };
 $('replayBtn').onclick=()=>{if(phase==='idle'||phase==='done'||idx>=items.length)return;$('fb').innerHTML='';runItem(true);};
 const listening=()=>items[idx]&&items[idx].kind==='listen'&&phase!=='done';
 $('micResetBtn').onclick=()=>{
   if(listening())return;
-  if(!SR||!window.isSecureContext){setMic('nomic','🚫 이 환경에서는 음성 인식을 쓸 수 없습니다 — 아래 입력창을 사용하세요');return;}
+  if(!SR||!window.isSecureContext){setMic('nomic','🚫 Speech recognition unavailable — Type below');return;}
   micOK=true;killRec();hush();
   if(phase==='prompt'){++tok;phase='answer';}
   setTimeout(()=>{
@@ -2014,7 +2092,7 @@ $('skipBtn').onclick=()=>{
   const it=items[idx];if(!it.result)it.result='skip';
   next();
 };
-$('quitBtn').onclick=()=>{if(confirm('훈련을 종료하고 리포트를 볼까요?'))finish();};
+$('quitBtn').onclick=()=>{if(confirm('End training and view the report?'))finish();};
 $('blindBtn').onclick=()=>{document.body.classList.toggle('blind');revealed=false;paintSecrets();$('blHint').classList.toggle('hidden',!isBlind());};
 document.addEventListener('click',e=>{if(isBlind()&&e.target.closest('#card, #tip')){revealed=!revealed;paintSecrets();}});
 $('typeIn').addEventListener('focus',()=>{if(phase==='answer')pauseAnswer();});
@@ -2231,6 +2309,7 @@ $('resetBtn').onclick=()=>{
 $('homeBtn').onclick=()=>{phase='idle';wakeOff();renderHome();show('home');};
 
 renderHome();
+}
 </script>
 </body>
 </html>
