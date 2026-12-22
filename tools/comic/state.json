@@ -1,1 +1,9 @@
-{"done":[],"failed":{},"last_limit_hit":null}
+{
+ "done": [
+  "daily-01",
+  "daily-02",
+  "daily-03"
+ ],
+ "failed": {},
+ "last_limit_hit": null
+}
