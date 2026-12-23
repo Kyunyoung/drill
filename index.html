@@ -146,6 +146,11 @@ details.tbl td,details.tbl th{padding:3px 4px;border-bottom:1px solid var(--line
 .btnlink{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;text-decoration:none;font-size:.95rem}
 .btnlink:active{transform:scale(.98)}
 textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px}
+#micCheck{flex:none;width:auto;margin:8px auto 0;font-size:.9rem}
+#micPanel{width:min(92%,400px);margin:auto;color:var(--fg)}
+#micPanel::backdrop{background:#0007}
+#micFacts{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#micText{width:100%;font:inherit}
 </style>
 </head>
 <body>
@@ -165,7 +170,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.1</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.2</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -189,7 +194,23 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
   <div class="note" id="nextReview" style="text-align:center"></div>
   <button id="statsBtn" style="width:100%;margin-top:8px">📈 내 기록</button>
   <button class="ghost" lang="en" id="soundCheck" style="display:block;margin:8px auto;font-size:.9rem">Sound check</button>
-  <a class="btnlink hidden" id="fbHome" href="#">💬 의견 보내기</a>
+  <div class="row">
+    <a class="btnlink hidden" id="fbHome" href="#">💬 의견 보내기</a>
+    <button class="ghost" id="micCheck" lang="en">Mic check</button>
+  </div>
+  <dialog class="card" id="micPanel" lang="en" aria-labelledby="micTitle">
+    <h2 id="micTitle">Mic check</h2>
+    <p id="micSupport"></p>
+    <p>Tap Start, then say “Good morning” within 8 seconds.</p>
+    <button class="primary" id="micStart">Start</button>
+    <pre id="micFacts" aria-live="polite"></pre>
+    <div class="row">
+      <button id="micCopy">Copy report</button>
+      <button id="micClose">Close</button>
+    </div>
+    <div id="micNotice" role="status"></div>
+    <textarea id="micText" aria-label="Mic check report" readonly rows="5" hidden></textarea>
+  </dialog>
   <p class="note" id="estimate" style="text-align:center"></p>
   <div class="card" id="histCard" style="margin-top:12px">
     <h2>최근 기록</h2>
@@ -1335,7 +1356,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.7.1',FEEDBACK_TO='';
+const VERSION='v0.7.2',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1818,7 +1839,7 @@ function resumeAnswer(){
 let recWatch=0; // 마이크 감시 interval
 let iosRec=null,iosRecRunning=false; // iOS: 인식 객체를 새로 만들면 두 번째부터 결과가 안 나옴 → 하나를 재사용
 // v0.1.13: 아이폰은 페이지당 첫 인식만 정상 → 대답마다 숨은 iframe(새 문서)에서 인식기를 새로 만들어 매번 '첫 인식'처럼 동작시킴
-function getIosRec(){
+function getIosRec(check=false){
   let f=null,r=null;
   try{
     f=document.createElement('iframe');f.setAttribute('allow','microphone');f.setAttribute('aria-hidden','true');
@@ -1828,9 +1849,91 @@ function getIosRec(){
     if(!C)throw new Error('no SR in iframe');
     r=new C();dbg('iframe recognizer created');
   }catch(e){dbg('iframe recognizer failed → default '+e.message);if(f)f.remove();f=null;r=new SR();}
-  iosRec=r;
-  r.addEventListener('end',()=>{iosRecRunning=false;recBusyUntil=0;if(f)setTimeout(()=>f.remove(),800);});
+  if(!check)iosRec=r;
+  r.addEventListener('end',()=>{
+    if(!check){iosRecRunning=false;recBusyUntil=0;}
+    if(f)setTimeout(()=>f.remove(),800);
+  });
+  if(check&&f)r.removeFrame=()=>f.remove();
   return r;
+}
+function createRecognizer(check=false){
+  const r=IOS?getIosRec(check):new SR();
+  r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=IOS;
+  return r;
+}
+
+{
+  const panel=$('micPanel'),start=$('micStart'),facts=$('micFacts'),support=$('micSupport');
+  const notice=$('micNotice'),fallback=$('micText');
+  const events={start:'Start',audiostart:'Audio start',result:'Result',nomatch:'No match',error:'Error',end:'End'};
+  let active,timer,seen,transcript,revision=0;
+  function render(status){
+    revision++;
+    notice.textContent='';
+    fallback.hidden=true;
+    facts.textContent=[status,...Object.entries(events).map(([key,label])=>
+      label+': '+(seen[key]|| (active?'Waiting':'No'))),'Best transcript: '+(transcript||'None')].join('\n');
+  }
+  function finish(status){
+    const r=active;
+    active=null;
+    clearTimeout(timer);
+    if(r){
+      if(!seen.end){try{r.abort();}catch(e){}}
+      if(r.removeFrame)r.removeFrame();
+    }
+    start.disabled=false;
+    render(status);
+  }
+  $('micCheck').onclick=()=>{
+    start.disabled=!SR||!window.isSecureContext;
+    support.textContent=!SR?'This browser does not support speech recognition.':
+      !window.isSecureContext?'This browser supports speech recognition, but it requires a secure page.':
+      'This browser supports speech recognition.';
+    seen={};transcript='';
+    render('No test run yet.');
+    panel.showModal();
+  };
+  start.onclick=()=>{
+    seen={};transcript='';
+    start.disabled=true;
+    const deadline=performance.now()+8000;
+    const timeout=()=>finish('8 seconds elapsed.');
+    try{
+      const r=active=createRecognizer(true);
+      for(const key of Object.keys(events)){
+        r['on'+key]=e=>{
+          if(active!==r)return;
+          if(performance.now()>deadline)return timeout();
+          seen[key]=key==='error'?'Yes ('+e.error+')':'Yes';
+          if(key==='result')transcript=Array.from(e.results,x=>x[0].transcript).join(' ').trim()||transcript;
+          if(key==='end')finish('Recognition ended.');
+          else render('Checking for 8 seconds…');
+        };
+      }
+      render('Checking for 8 seconds…');
+      timer=setTimeout(timeout,8000);
+      r.start();
+    }catch(e){finish('Could not start: '+e.name);}
+  };
+  $('micCopy').onclick=async()=>{
+    const report=['Mic check '+VERSION,navigator.userAgent,support.textContent,'Say “Good morning” (8 seconds)',facts.textContent].join('\n');
+    const snapshot=revision;
+    try{
+      await navigator.clipboard.writeText(report);
+      if(snapshot===revision)notice.textContent='Report copied.';
+    }catch(e){
+      if(!panel.open)return;
+      notice.textContent='Select and copy the report below.';
+      fallback.value=report;
+      fallback.hidden=false;
+      fallback.focus();
+      fallback.select();
+    }
+  };
+  $('micClose').onclick=()=>panel.close();
+  panel.onclose=()=>finish('Closed');
 }
 let recBusyUntil=0;
 // iOS: 교관 음성(TTS)이 나온 뒤엔 마이크 입력이 무음으로 들어와 인식 결과가 없음 → 인식 전에 getUserMedia로 입력 경로를 다시 열어 둠
@@ -1988,8 +2091,8 @@ function startRec(){
     }
     waitSince=0;
     if(IOS&&!primed){primed=true;iosPrime().then(()=>{if(turnOn()&&!rec)open();});return;}
-    let r;try{r=IOS?getIosRec():new SR();}catch(e){micOK=false;killRec();setMic('nomic');return;}
-    rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=IOS; // iOS: continuous=false면 결과 없이 바로 끝나는 경우가 많음
+    let r;try{r=createRecognizer();}catch(e){micOK=false;killRec();setMic('nomic');return;}
+    rec=r;
     r.onstart=()=>{dbg('start');if(rec===r)setState('listening','🎙️ Listening — Speak in English');};
     r.onaudiostart=()=>dbg('audiostart');r.onspeechstart=()=>dbg('speechstart');
     r.onresult=e=>{
