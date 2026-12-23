@@ -40,7 +40,16 @@ label.opt{display:flex;justify-content:space-between;align-items:center;gap:10px
 .hist{font-size:.85rem;color:var(--mute);margin:0;padding-left:18px}
 .hidden{display:none!important}
 #comic{text-align:center}
-#comicScene img{display:block;margin:auto;max-width:100%;max-height:58vh;object-fit:contain}
+#drill .cv{position:relative;display:inline-block;overflow:hidden;border-radius:8px;vertical-align:top;max-width:100%}
+#comicScene img{display:block;max-width:100%;max-height:58vh}
+#drill .hl{position:absolute;display:none;border:3px solid var(--acc);border-radius:6px;box-shadow:0 0 0 2000px rgba(0,0,0,.5);transition:left .2s,top .2s}
+#drill .cv.on .hl{display:block}
+#taskBody.pic{display:flex;gap:10px;align-items:stretch}
+#taskBody.pic .model{flex:1;min-width:0}
+#drill .cv.one{flex:none;width:min(38%,150px);align-self:center}
+#drill .cv.one img{position:absolute;max-width:none;max-height:none}
+#comic.playing{padding:8px}
+#comic.playing #comicStart{display:none}
 #comicScene p{padding:24px 12px;border:1px dashed var(--line);border-radius:12px}
 #comicStart{margin-top:12px;width:100%;background:var(--acc);color:var(--acc-fg)}
 .steps span{min-width:0;overflow-wrap:anywhere}
@@ -170,7 +179,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.2</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.9.1</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -217,7 +226,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
     <ol class="hist" id="hist"></ol>
   </div>
   <div class="card note" id="howNote">
-    <b>진행 방식 — 실전 연습</b> (일상·비즈니스·여행·긴급상황 대화문 24개에서 골라 출제) — 대화문마다 ① 듣기(대화 전체, 문장 숨김) → ② 따라하기(줄마다 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
+    <b>진행 방식 — 만화 대화 연습</b> (일상·비즈니스·여행·긴급상황 대화문 24개에서 골라 출제) — 대화문마다 ① 듣기(만화를 보면서 대화 전체, 지금 말하는 칸 강조 · 문장 숨김) → ② 따라하기(그 줄의 칸을 보며 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
     단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.
   </div>
 </section>
@@ -234,7 +243,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
   <div class="steps" id="steps"></div>
   <div class="card hidden" id="comic">
     <div id="comicScene"></div>
-    <button id="comicStart">Start practice</button>
+    <button id="comicStart">▶ Play the story</button>
   </div>
   <div id="practice">
   <div class="card" id="card">
@@ -305,6 +314,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
     <div class="big" id="repAcc"></div>
     <div class="stats" id="repStats"></div>
   </div>
+  <button class="primary hidden" id="followBtn" style="margin-bottom:12px">이어서 3초 패턴 반복 (1세트)</button>
   <div class="card"><h2>단계별 첫 시도 정확도</h2><div class="bars" id="repBars"></div></div>
   <div class="card" id="repRecall"></div>
   <div class="card" id="repWords"></div>
@@ -735,10 +745,10 @@ const DIALOGUES = [
    v:[{w:"power outage",k:"정전"},{w:"flashlight",k:"손전등"},{w:"drawer",k:"서랍"}],
    k:"갑자기 불이 나가자 Miller가 정전이라며 손전등을 찾고, 이웃을 확인한 뒤 건물 관리인에게 연락하기로 한다."}
 ];
-const TOPIC_NAME={daily:"일상",business:"비즈니스",travel:"여행",emergency:"긴급상황",fsi:"기초 연습"};
+const TOPIC_NAME={daily:"일상",business:"비즈니스",travel:"여행",emergency:"긴급상황",fsi:"3초 패턴 반복"};
 const dlgById=id=>DIALOGUES.find(d=>d.id===id)||null;
-// v0.5.0 연습 방식: 기초 연습(fsi, 워크북 · 기본값) / 실전 연습(all, 4개 주제 대화문 24개를 한데 모음)
-const MODE_NAME={fsi:"기초 연습",all:"실전 연습"};
+// v0.8.0 연습 방식(홈 버튼 순서): 만화 대화 연습(all, 4개 주제 대화문 24개 · 기본값) / 3초 패턴 반복(fsi, 워크북)
+const MODE_NAME={all:"만화 대화 연습",fsi:"3초 패턴 반복"};
 const nameOf=t=>MODE_NAME[t]||TOPIC_NAME[t]||t;
 const dlgsOf=t=>t==='all'?DIALOGUES:DIALOGUES.filter(d=>d.topic===t);
 
@@ -863,6 +873,21 @@ const COMIC_SITUATIONS = {
   "fsi-12": "Traffic delayed you and you lost your parking spot."
 };
 
+// 만화 칸 ↔ 대화 줄. 기본은 6칸 = 6줄(칸 배치는 그림 비율로 판단), 다른 것만 적는다. p[줄]=칸 번호(0부터)
+const COMIC_PANELS={
+  "daily-02":{c:2,r:2,p:[0,1,2,2,3,3]},
+  "business-06":{c:2,r:2,p:[0,0,1,1,2,3]},
+  "travel-01":{p:[0,1,2,4,5,5]}
+};
+// 칸 배치를 모르는 그림(정사각형 등)은 null → 칸 강조 없이 전체 그림만 보여 준다
+function comicPanel(id,line,w,h){
+  const o=COMIC_PANELS[id]||{},ratio=w/h;
+  const c=o.c||(ratio>1.3?3:ratio<0.95?2:0),r=o.r||(ratio>1.3?2:ratio<0.95?3:0);
+  if(!c||!r)return null;
+  const n=o.p?o.p[line]:line;
+  return n>=0&&n<c*r?{c,r,x:n%c,y:Math.floor(n/c)}:null;
+}
+
 if(typeof window==='undefined')globalThis.window=globalThis;
 window.listComicSets = function listComicSets(){
   return [
@@ -889,6 +914,16 @@ function pickFsiSets(rounds){
     }
   }
   return out;
+}
+// 만화 대화 연습 뒤에 이어서 할 1세트: 복습일이 된 세트 먼저, 없으면 가중치로 하나
+function pickFollowSet(){
+  const st=loadStore(),due=reviewQueue('fsi',st).due;
+  if(due.length)return due[0].id;
+  const now=Date.now(),last=st.sessions.filter(x=>!x.review&&x.topic==='fsi'&&Array.isArray(x.dids)).slice(-1)[0];
+  const prev=new Set((last&&last.dids)||[]),pool=WORKBOOK.map(w=>({id:w.id,w:patternWeight(w.id,st.fsi[w.id],prev,now)}));
+  let r=Math.random()*pool.reduce((a,x)=>a+x.w,0),j=0;
+  while(j<pool.length-1&&(r-=pool[j].w)>=0)j++;
+  return pool[j].id;
 }
 const REVIEW_DAYS={1:1,2:2,3:4,4:7,5:14};
 function reviewDay(lastSeen,box,today){
@@ -935,12 +970,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ───────── 설정 ─────────
-const DEF={topic:'fsi',count:3,dcount:1,rate:1,limit:10,blind:true,buildup:false,cfgv:2};
+const DEF={topic:'all',count:3,dcount:1,rate:1,limit:10,blind:true,buildup:false,cfgv:2};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('drill_cfg')||'{}'));}catch(e){S={...DEF};}
 const save=()=>{try{localStorage.setItem('drill_cfg',JSON.stringify(S));}catch(e){}};
 if(!(S.cfgv>=2)){S.blind=true;S.cfgv=2;save();}
-if(!(S.cfgv>=3)){S.topic='fsi';S.cfgv=3;save();} // v0.5.0: 연습 방식 도입 → 기초 연습을 기본으로 1회 적용 // v0.1.3: 블라인드 모드 기본값 → 기존 사용자도 1회 적용 (이후 끄면 유지)
+if(!(S.cfgv>=4)){S.topic='all';S.cfgv=4;save();} // v0.8.0: 만화 대화 연습을 기본으로 → 기존 사용자도 1회 적용 (이후 고른 방식은 유지)
 
 // ───────── 텍스트 정규화 & 채점 ─────────
 const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
@@ -1356,7 +1391,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.7.2',FEEDBACK_TO='';
+const VERSION='v0.9.1',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1381,7 +1416,7 @@ function seg(el,opts,cur,on){
   }
 }
 const HOW_DLG=$('howNote').innerHTML;
-const HOW_FSI='<b>진행 방식 — 기초 연습 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.';
+const HOW_FSI='<b>진행 방식 — 3초 패턴 반복 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.';
 $('soundCheck').onclick=()=>{
   show('soundPanel');
   const supported=TTS&&!!window.speechSynthesis&&typeof speechSynthesis.speak==='function'&&typeof SpeechSynthesisUtterance==='function';
@@ -1459,7 +1494,7 @@ $('soundCheck').onclick=()=>{
 };
 
 function renderHome(){
-  if(!MODE_NAME[S.topic])S.topic='fsi';
+  if(!MODE_NAME[S.topic])S.topic='all';
   const F=S.topic==='fsi';
   seg($('topicSeg'),Object.keys(MODE_NAME).map(k=>[k,MODE_NAME[k]]),S.topic,v=>{S.topic=v;save();renderHome();});
   seg($('rateSeg'),[[1,'1.0x'],[1.25,'1.25x'],[1.4,'1.4x'],[1.6,'1.6x']],S.rate,v=>{S.rate=v;save();renderHome();});
@@ -1475,7 +1510,7 @@ function renderHome(){
   setFeedbackLinks();
   if(F){
     const st=loadStore(),seen=WORKBOOK.filter(w=>st.fsi[w.id]&&st.fsi[w.id].seen).length,mast=WORKBOOK.filter(w=>st.fsi[w.id]&&st.fsi[w.id].box>=4).length;
-    $('topicProg').textContent=`기초 연습: 워크북 ${WORKBOOK.length}세트 중 ${seen}세트 학습 · ${mast}세트 마스터 — 안 본 세트와 약한 세트 위주로 자동 선택됩니다.`;
+    $('topicProg').textContent=`${MODE_NAME.fsi}: 워크북 ${WORKBOOK.length}세트 중 ${seen}세트 학습 · ${mast}세트 마스터 — 안 본 세트와 약한 세트 위주로 자동 선택됩니다.`;
     renderReview(st);
     estimate();renderHist();return;
   }
@@ -1626,12 +1661,13 @@ function addLine(who,text,opt){
 }
 async function say(who,text,tk,opt){
   if(tk!==tok)return;
+  if(opt&&opt.panel!=null)comicLine(opt.panel);
   const d=addLine(who,text,opt);d.classList.add('speaking');
   await speakLine(text,who,opt&&opt.aid,opt);d.classList.remove('speaking');
 }
 const hidden=it=>it.kind==='listen'||it.kind==='role'||it.kind==='final';
 // 대화 줄 i를 화자 목소리로
-function lineStep(it,i,opt){const D=dlgById(it.did),l=D.lines[i];return [VOICE[l.sp],l.t,{aid:`${D.id}-L${i}`,secret:true,hide:hidden(it),...(opt||{})}];}
+function lineStep(it,i,opt){const D=dlgById(it.did),l=D.lines[i];return [VOICE[l.sp],l.t,{aid:`${D.id}-L${i}`,secret:true,hide:hidden(it),panel:i,...(opt||{})}];}
 function modelStep(it){return [it.who||'S',it.ans,{aid:it.aid,secret:true,hide:hidden(it),rate:S.rate*(it.rate||1)}];}
 function posOf(it){const g=items.filter(x=>x.did===it.did&&x.kind===it.kind&&x.role===it.role);return [g.indexOf(it)+1,g.length];}
 function renderItem(){
@@ -1717,7 +1753,7 @@ function promptSteps(it,replay){
     case 'comm':
       if(it.k===0&&!replay)s.push(M('Free conversation.'));
       s.push(['M',it.q,{aid:it.qaid,secret:true}]);return s;
-    // 워크북(기초 연습)
+    // 워크북(3초 패턴 반복)
     case 'fslot':
       if(!it.k){if(!replay)s.push(M('Slot drill. Listen and repeat.'));s.push(modelStep(it));}
       else{if(it.k===1&&!replay)s.push(M('Change the slot. Fast.'));s.push(M(it.cue+'.'));}
@@ -1737,18 +1773,50 @@ function promptSteps(it,replay){
   return s;
 }
 async function playSteps(steps,tk){for(const [w,t,o] of steps){await say(w,t,tk,o);if(tk!==tok)return false;}return true;}
+// 만화와 소리 맞추기: 듣기는 전체 그림에서 말하는 칸을 강조, 따라하기·역할극은 그 줄의 칸만 크게
+const COMIC_WITH=['listen','imitate','rep','role'];
+let comicImg=null,comicId='',comicAt=null;
+function comicLine(line){
+  comicAt=line;
+  const img=comicImg,it=items[idx];
+  if(!img||!img.naturalWidth||!it||it.did!==comicId||!COMIC_WITH.includes(it.kind))return;
+  const cv=img.parentElement,hl=cv.querySelector('.hl'),one=it.kind!=='listen';
+  const p=line==null?null:comicPanel(comicId,line,img.naturalWidth,img.naturalHeight);
+  cv.classList.toggle('on',!!p&&!one);cv.classList.toggle('one',one);
+  if(one){
+    $('taskBody').classList.toggle('pic',!!p);
+    if(!p){cv.remove();return;}
+    if(cv.parentElement!==$('taskBody'))$('taskBody').prepend(cv);
+    cv.style.aspectRatio=`${img.naturalWidth/p.c}/${img.naturalHeight/p.r}`;
+    img.style.cssText=`width:${p.c*100}%;height:${p.r*100}%;left:${-p.x*100}%;top:${-p.y*100}%`;
+  }else if(p)hl.style.cssText=`left:${p.x*100/p.c}%;top:${p.y*100/p.r}%;width:${100/p.c}%;height:${100/p.r}%`;
+}
+// 문항을 새로 그린 뒤 호출: 듣기는 위쪽 만화 카드, 따라하기·역할극은 문장 상자 옆
+function comicForItem(it){
+  const ok=!!comicImg&&it.did===comicId;
+  $('comic').classList.toggle('hidden',!ok||it.kind!=='listen');
+  $('comic').classList.add('playing');
+  $('taskBody').classList.remove('pic');
+  if(ok)comicLine(it.kind==='listen'?null:it.line);
+}
 function showComic(id){
   phase='comic';
-  const scene=$('comicScene'),img=document.createElement('img');
-  img.loading='lazy';
+  const scene=$('comicScene'),img=document.createElement('img'),cv=document.createElement('div'),hl=document.createElement('i');
+  cv.className='cv';hl.className='hl';cv.append(img,hl);
   img.alt=COMIC_SITUATIONS[id];
+  comicImg=img;comicId=id;comicAt=null;
+  img.onload=()=>{if(comicImg===img&&comicAt!=null)comicLine(comicAt);};
   img.onerror=()=>{
+    if(comicImg===img){comicImg=null;if(phase!=='comic')$('comic').classList.add('hidden');}
     const box=document.createElement('p'),heading=document.createElement('strong');
     heading.textContent='Comic coming soon';
     box.append(heading,document.createElement('br'),img.alt);
-    img.replaceWith(box);
+    cv.replaceWith(box);
+    $('comicStart').textContent='Start practice';
   };
-  scene.replaceChildren(img);
+  scene.replaceChildren(cv);
+  $('comicStart').textContent=items[idx].kind==='listen'?'▶ Play the story':'Start practice';
+  $('comic').classList.remove('playing');
   $('practice').classList.add('hidden');
   $('comic').classList.remove('hidden');
   img.src=`comics/${id}.webp`;
@@ -1756,8 +1824,8 @@ function showComic(id){
 }
 $('comicStart').onclick=()=>{
   if(phase!=='comic')return;
-  $('comic').classList.add('hidden');
   $('practice').classList.remove('hidden');
+  comicForItem(items[idx]);
   if(idx===0&&TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
     if(speechSynthesis.speaking||speechSynthesis.pending)hush();
     const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
@@ -1774,6 +1842,7 @@ async function runItem(replay,started){
     showComic(it.did);
     return;
   }
+  comicForItem(it);
   phase='prompt';setMic('speak');
   if(!await playSteps(promptSteps(it,replay),tk))return;
   if(it.kind==='listen'){
@@ -1782,6 +1851,7 @@ async function runItem(replay,started){
     return;
   }
   await wait(it.kind==='final'&&!it.first?250:650);if(tk!==tok)return;
+  if(it.kind==='role')comicLine(it.line);
   phase='answer';startAnswer();
 }
 function next(){
@@ -2354,6 +2424,7 @@ function finish(){
   $('retryWrongBtn').disabled=!wrong.length;
   const base=session.label.replace(/ \(복습\)$/,'');
   $('retryWrongBtn').onclick=()=>startSession(wrong.map(it=>({...it,log:[],result:null,echo:false,echoOk:undefined})),base+' (복습)',{topic:session.topic,review:true});
+  $('followBtn').classList.toggle('hidden',session.fsi||!n);
   fbCtx={topic:session.topic,ids:done.slice(-5).map(itemRef)};setFeedbackLinks();
   renderRepRecall();renderRepWords();renderRepPatterns();
   show('report');
@@ -2502,6 +2573,7 @@ $('resetBtn').onclick=()=>{
   if(!confirm('모든 학습 기록(대화문·패턴 단계, 대화 암기율, 단어장, 세션, 연속 학습일)을 삭제할까요? 되돌릴 수 없습니다.'))return;
   const ok=clearStore();renderStats();$('stMsg').textContent=ok?'기록을 초기화했습니다.':'초기화에 실패했습니다.';
 };
+$('followBtn').onclick=()=>startSession(buildFsiItems([pickFollowSet()]),MODE_NAME.fsi,{topic:'fsi'});
 $('homeBtn').onclick=()=>{phase='idle';wakeOff();renderHome();show('home');};
 
 renderHome();
