@@ -153,7 +153,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.0</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.8.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -183,7 +183,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
     <ol class="hist" id="hist"></ol>
   </div>
   <div class="card note" id="howNote">
-    <b>진행 방식 — 실전 연습</b> (일상·비즈니스·여행·긴급상황 대화문 24개에서 골라 출제) — 대화문마다 ① 듣기(대화 전체, 문장 숨김) → ② 따라하기(줄마다 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
+    <b>진행 방식 — 만화 대화 연습</b> (일상·비즈니스·여행·긴급상황 대화문 24개에서 골라 출제) — 대화문마다 상황 만화를 먼저 보고 ① 듣기(대화 전체, 문장 숨김) → ② 따라하기(줄마다 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
     단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.
   </div>
 </section>
@@ -271,6 +271,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
     <div class="big" id="repAcc"></div>
     <div class="stats" id="repStats"></div>
   </div>
+  <button class="primary hidden" id="followBtn" style="margin-bottom:12px">이어서 3초 패턴 반복 (1세트)</button>
   <div class="card"><h2>단계별 첫 시도 정확도</h2><div class="bars" id="repBars"></div></div>
   <div class="card" id="repRecall"></div>
   <div class="card" id="repWords"></div>
@@ -701,10 +702,10 @@ const DIALOGUES = [
    v:[{w:"power outage",k:"정전"},{w:"flashlight",k:"손전등"},{w:"drawer",k:"서랍"}],
    k:"갑자기 불이 나가자 Miller가 정전이라며 손전등을 찾고, 이웃을 확인한 뒤 건물 관리인에게 연락하기로 한다."}
 ];
-const TOPIC_NAME={daily:"일상",business:"비즈니스",travel:"여행",emergency:"긴급상황",fsi:"기초 연습"};
+const TOPIC_NAME={daily:"일상",business:"비즈니스",travel:"여행",emergency:"긴급상황",fsi:"3초 패턴 반복"};
 const dlgById=id=>DIALOGUES.find(d=>d.id===id)||null;
-// v0.5.0 연습 방식: 기초 연습(fsi, 워크북 · 기본값) / 실전 연습(all, 4개 주제 대화문 24개를 한데 모음)
-const MODE_NAME={fsi:"기초 연습",all:"실전 연습"};
+// v0.8.0 연습 방식(홈 버튼 순서): 만화 대화 연습(all, 4개 주제 대화문 24개 · 기본값) / 3초 패턴 반복(fsi, 워크북)
+const MODE_NAME={all:"만화 대화 연습",fsi:"3초 패턴 반복"};
 const nameOf=t=>MODE_NAME[t]||TOPIC_NAME[t]||t;
 const dlgsOf=t=>t==='all'?DIALOGUES:DIALOGUES.filter(d=>d.topic===t);
 
@@ -856,6 +857,16 @@ function pickFsiSets(rounds){
   }
   return out;
 }
+// 만화 대화 연습 뒤에 이어서 할 1세트: 복습일이 된 세트 먼저, 없으면 가중치로 하나
+function pickFollowSet(){
+  const st=loadStore(),due=reviewQueue('fsi',st).due;
+  if(due.length)return due[0].id;
+  const now=Date.now(),last=st.sessions.filter(x=>!x.review&&x.topic==='fsi'&&Array.isArray(x.dids)).slice(-1)[0];
+  const prev=new Set((last&&last.dids)||[]),pool=WORKBOOK.map(w=>({id:w.id,w:patternWeight(w.id,st.fsi[w.id],prev,now)}));
+  let r=Math.random()*pool.reduce((a,x)=>a+x.w,0),j=0;
+  while(j<pool.length-1&&(r-=pool[j].w)>=0)j++;
+  return pool[j].id;
+}
 const REVIEW_DAYS={1:1,2:2,3:4,4:7,5:14};
 function reviewDay(lastSeen,box,today){
   if(typeof lastSeen!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(lastSeen))return today;
@@ -901,12 +912,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ───────── 설정 ─────────
-const DEF={topic:'fsi',count:3,dcount:1,rate:1,limit:10,blind:true,buildup:false,cfgv:2};
+const DEF={topic:'all',count:3,dcount:1,rate:1,limit:10,blind:true,buildup:false,cfgv:2};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('drill_cfg')||'{}'));}catch(e){S={...DEF};}
 const save=()=>{try{localStorage.setItem('drill_cfg',JSON.stringify(S));}catch(e){}};
 if(!(S.cfgv>=2)){S.blind=true;S.cfgv=2;save();}
-if(!(S.cfgv>=3)){S.topic='fsi';S.cfgv=3;save();} // v0.5.0: 연습 방식 도입 → 기초 연습을 기본으로 1회 적용 // v0.1.3: 블라인드 모드 기본값 → 기존 사용자도 1회 적용 (이후 끄면 유지)
+if(!(S.cfgv>=4)){S.topic='all';S.cfgv=4;save();} // v0.8.0: 만화 대화 연습을 기본으로 → 기존 사용자도 1회 적용 (이후 고른 방식은 유지)
 
 // ───────── 텍스트 정규화 & 채점 ─────────
 const ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
@@ -1318,7 +1329,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.7.0',FEEDBACK_TO='';
+const VERSION='v0.8.0',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1343,9 +1354,9 @@ function seg(el,opts,cur,on){
   }
 }
 const HOW_DLG=$('howNote').innerHTML;
-const HOW_FSI='<b>진행 방식 — 기초 연습 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.';
+const HOW_FSI='<b>진행 방식 — 3초 패턴 반복 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.';
 function renderHome(){
-  if(!MODE_NAME[S.topic])S.topic='fsi';
+  if(!MODE_NAME[S.topic])S.topic='all';
   const F=S.topic==='fsi';
   seg($('topicSeg'),Object.keys(MODE_NAME).map(k=>[k,MODE_NAME[k]]),S.topic,v=>{S.topic=v;save();renderHome();});
   seg($('rateSeg'),[[1,'1.0x'],[1.25,'1.25x'],[1.4,'1.4x'],[1.6,'1.6x']],S.rate,v=>{S.rate=v;save();renderHome();});
@@ -1361,7 +1372,7 @@ function renderHome(){
   setFeedbackLinks();
   if(F){
     const st=loadStore(),seen=WORKBOOK.filter(w=>st.fsi[w.id]&&st.fsi[w.id].seen).length,mast=WORKBOOK.filter(w=>st.fsi[w.id]&&st.fsi[w.id].box>=4).length;
-    $('topicProg').textContent=`기초 연습: 워크북 ${WORKBOOK.length}세트 중 ${seen}세트 학습 · ${mast}세트 마스터 — 안 본 세트와 약한 세트 위주로 자동 선택됩니다.`;
+    $('topicProg').textContent=`${MODE_NAME.fsi}: 워크북 ${WORKBOOK.length}세트 중 ${seen}세트 학습 · ${mast}세트 마스터 — 안 본 세트와 약한 세트 위주로 자동 선택됩니다.`;
     renderReview(st);
     estimate();renderHist();return;
   }
@@ -1603,7 +1614,7 @@ function promptSteps(it,replay){
     case 'comm':
       if(it.k===0&&!replay)s.push(M('Free conversation.'));
       s.push(['M',it.q,{aid:it.qaid,secret:true}]);return s;
-    // 워크북(기초 연습)
+    // 워크북(3초 패턴 반복)
     case 'fslot':
       if(!it.k){if(!replay)s.push(M('Slot drill. Listen and repeat.'));s.push(modelStep(it));}
       else{if(it.k===1&&!replay)s.push(M('Change the slot. Fast.'));s.push(M(it.cue+'.'));}
@@ -2158,6 +2169,7 @@ function finish(){
   $('retryWrongBtn').disabled=!wrong.length;
   const base=session.label.replace(/ \(복습\)$/,'');
   $('retryWrongBtn').onclick=()=>startSession(wrong.map(it=>({...it,log:[],result:null,echo:false,echoOk:undefined})),base+' (복습)',{topic:session.topic,review:true});
+  $('followBtn').classList.toggle('hidden',session.fsi||!n);
   fbCtx={topic:session.topic,ids:done.slice(-5).map(itemRef)};setFeedbackLinks();
   renderRepRecall();renderRepWords();renderRepPatterns();
   show('report');
@@ -2306,6 +2318,7 @@ $('resetBtn').onclick=()=>{
   if(!confirm('모든 학습 기록(대화문·패턴 단계, 대화 암기율, 단어장, 세션, 연속 학습일)을 삭제할까요? 되돌릴 수 없습니다.'))return;
   const ok=clearStore();renderStats();$('stMsg').textContent=ok?'기록을 초기화했습니다.':'초기화에 실패했습니다.';
 };
+$('followBtn').onclick=()=>startSession(buildFsiItems([pickFollowSet()]),MODE_NAME.fsi,{topic:'fsi'});
 $('homeBtn').onclick=()=>{phase='idle';wakeOff();renderHome();show('home');};
 
 renderHome();
