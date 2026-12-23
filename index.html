@@ -151,9 +151,21 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 <body>
 <div class="wrap">
 
+<section id="soundPanel" class="card hidden" lang="en">
+  <h2>Sound check</h2>
+  <p id="soundFacts" aria-live="polite" style="white-space:pre-line"></p>
+  <p>Did you hear it?</p>
+  <button id="soundYes">Yes</button>
+  <button id="soundNo">No</button>
+  <p><button id="soundCopy">Copy report</button>
+  <button id="soundClose">Close</button></p>
+  <div id="copyStatus" role="status"></div>
+  <textarea readonly class="hidden" id="soundText" aria-label="Sound report" rows="10" style="width:100%;font-size:16px"></textarea>
+</section>
+
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.0</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.7.1</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -176,6 +188,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
   <button id="weakBtn" disabled>오늘 복습 없음</button>
   <div class="note" id="nextReview" style="text-align:center"></div>
   <button id="statsBtn" style="width:100%;margin-top:8px">📈 내 기록</button>
+  <button class="ghost" lang="en" id="soundCheck" style="display:block;margin:8px auto;font-size:.9rem">Sound check</button>
   <a class="btnlink hidden" id="fbHome" href="#">💬 의견 보내기</a>
   <p class="note" id="estimate" style="text-align:center"></p>
   <div class="card" id="histCard" style="margin-top:12px">
@@ -1019,7 +1032,7 @@ function pickVoices(){
   vM=bestVoice(all,MALE,M_PREF,vS)||vS;
 }
 if(TTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
-function ttsSpeak(text,who,rate){
+function ttsSpeak(text,who,rate,check){
   return new Promise(res=>{
     if(!TTS||NOTTS()){if(TTS)dbg('tts skipped(notts) '+text.slice(0,30));setTimeout(res,300+text.length*40/rate);return;} // 진단용: #debug-notts 면 음성 출력 없이 진행
     let done=false,tries=0,t=0,st=0,u=null;
@@ -1030,19 +1043,23 @@ function ttsSpeak(text,who,rate){
       u.pitch=who==='S'?1.05:0.85;u.rate=who==='S'?rate:rate*0.95;u.volume=1; // v0.4.0: 과한 pitch(1.35/0.6) 완화, Miller는 살짝 느긋하게
       u.onstart=()=>{clearTimeout(st);dbg('tts start');};
       u.onend=()=>fin('end');u.onerror=e=>fin('error '+(e&&e.error||''));
+      if(check){
+        check.stop=()=>{fin('closed');speechSynthesis.cancel();};
+        check.observe(u);
+      }
       window.__utt=u; // iOS: 재생 중 utterance가 GC되면 소리가 끊김 → 참조 유지
       outMode();
       try{speechSynthesis.resume();}catch(e){} // iOS: 일시정지 상태로 멈춰 있는 경우 해제
       speechSynthesis.speak(u);
       // iOS: 마이크 사용 직후 speak가 조용히 무시되는 경우 → 1.2초 안에 시작 안 하면 큐를 비우고 1회 재시도
-      if(IOS&&tries===0)st=setTimeout(()=>{
+      if(!check&&IOS&&tries===0)st=setTimeout(()=>{
         if(done)return;tries++;dbg('tts stalled → retry');
         u.onend=u.onerror=u.onstart=null;try{speechSynthesis.cancel();}catch(e){}
         setTimeout(()=>{if(!done)go();},200);
       },1200);
     }
     const kick=()=>{t=setTimeout(()=>fin('timeout'),4500+text.length*120/rate);go();};
-    if(IOS&&(speechSynthesis.speaking||speechSynthesis.pending)){dbg('tts clear queue');try{speechSynthesis.cancel();}catch(e){}setTimeout(kick,200);}
+    if(!check&&IOS&&(speechSynthesis.speaking||speechSynthesis.pending)){dbg('tts clear queue');try{speechSynthesis.cancel();}catch(e){}setTimeout(kick,200);}
     else kick();
   });
 }
@@ -1318,7 +1335,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.7.0',FEEDBACK_TO='';
+const VERSION='v0.7.1',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1332,7 +1349,7 @@ function setFeedbackLinks(){const h=mailtoHref();for(const id of ['fbHome','fbRe
 for(const id of ['fbHome','fbReport'])$(id).addEventListener('click',e=>{e.currentTarget.href=mailtoHref();});
 
 // ───────── 화면 전환 ─────────
-function show(id){for(const s of ['home','drill','report','stats'])$(s).classList.toggle('hidden',s!==id);window.scrollTo(0,0);}
+function show(id){for(const s of ['home','drill','report','stats','soundPanel'])$(s).classList.toggle('hidden',s!==id);window.scrollTo(0,0);}
 
 // ───────── 홈 ─────────
 function seg(el,opts,cur,on){
@@ -1344,6 +1361,82 @@ function seg(el,opts,cur,on){
 }
 const HOW_DLG=$('howNote').innerHTML;
 const HOW_FSI='<b>진행 방식 — 기초 연습 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.';
+$('soundCheck').onclick=()=>{
+  show('soundPanel');
+  const supported=TTS&&!!window.speechSynthesis&&typeof speechSynthesis.speak==='function'&&typeof SpeechSynthesisUtterance==='function';
+  const deadline=performance.now()+5000;
+  const events={};
+  let voice='None',heard='No answer yet',closed=false,failure='';
+  const output=$('soundText');
+  output.classList.add('hidden');
+  $('copyStatus').textContent='';
+  function update(){
+    if(closed)return;
+    const pending=performance.now()<deadline?'Waiting':'No';
+    $('soundFacts').textContent=[
+      'Speech output supported: '+(supported?'Yes':'No'),
+      'English voices found: '+(supported?speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)).length:0),
+      'Chosen voice: '+voice,
+      'Events received within 5 seconds:',
+      'Start: '+(events.start||pending),
+      'End: '+(events.end||pending),
+      'Error: '+(events.error||pending),failure
+    ].join('\n').trim();
+    for(const answer of ['Yes','No']){
+      const button=$('sound'+answer);
+      button.classList.toggle('on',answer===heard);
+      button.setAttribute('aria-pressed',String(answer===heard));
+    }
+    output.value=$('soundFacts').textContent+'\nDid you hear it? '+heard+
+      '\nApp version: '+VERSION+'\nBrowser: '+navigator.userAgent;
+  }
+  const check={
+    observe(u){
+      voice=u.voice?u.voice.name+' ('+u.voice.lang+')':'Browser default';
+      for(const type of ['start','end','error']){
+        u.addEventListener(type,e=>{
+          if(closed||performance.now()>deadline)return;
+          events[type]=e.error?'Yes ('+e.error+')':'Yes';
+          update();
+        });
+      }
+    }
+  };
+  if(supported){
+    pickVoices();
+    ttsSpeak('This is a sound check.','S',1,check).catch(()=>{
+      failure='Could not play the sentence.';
+      update();
+    });
+    speechSynthesis.addEventListener('voiceschanged',update);
+  }
+  update();
+  const timer=setTimeout(update,5001);
+  for(const answer of ['Yes','No']){
+    $('sound'+answer).onclick=()=>{heard=answer;update();};
+  }
+  $('soundCopy').onclick=async()=>{
+    update();
+    try{
+      await navigator.clipboard.writeText(output.value);
+      if(!closed)$('copyStatus').textContent='Report copied.';
+    }catch{
+      if(closed)return;
+      $('copyStatus').textContent='Select the report and choose Copy.';
+      output.classList.remove('hidden');
+      output.focus();
+      output.select();
+    }
+  };
+  $('soundClose').onclick=()=>{
+    closed=true;
+    clearTimeout(timer);
+    if(supported)speechSynthesis.removeEventListener('voiceschanged',update);
+    if(check.stop)check.stop();
+    show('home');
+  };
+};
+
 function renderHome(){
   if(!MODE_NAME[S.topic])S.topic='fsi';
   const F=S.topic==='fsi';
