@@ -179,7 +179,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.9.1</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.10.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -1119,65 +1119,76 @@ function ttsSpeak(text,who,rate,check){
     else kick();
   });
 }
-// ───────── 녹음 파일 연동: audio/{audioId}.mp3 가 있으면 파일, 없으면 TTS ─────────
-// 존재 여부는 fetch HEAD → (실패 시) Audio 로드 오류로 확인하고, 결과(Promise)를 audioId별로 캐시한다.
+// ───────── 문장 음성 파일: audio/{lineId}.mp3 가 있으면 파일, 없으면 TTS (v0.10.0) ─────────
+// 아이폰에서는 TTS가 start/end 이벤트까지 정상인데도 들리지 않는 경우가 있어, 유튜브처럼 <audio>로 재생한다.
+// 파일 이름은 화자+문장의 해시라서 문장을 고치면 옛 파일이 나오지 않고 TTS로 넘어간다. 만들기: tools/audio/README.md
 const AUDIO_DIR='audio/';
-const audioCache=new Map();
-let curAudio=null; // 재생 중인 파일 {a,fin}
-function audioUrl(id){return AUDIO_DIR+encodeURIComponent(id)+'.mp3';}
-function probeByAudio(url){
+function lineId(who,text){ // cyrb53
+  const k=who+'|'+text;let a=0xdeadbeef,b=0x41c6ce57;
+  for(let i=0;i<k.length;i++){const c=k.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);
+  b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(16).padStart(14,'0');
+}
+const lineUrl=(who,text)=>AUDIO_DIR+lineId(who,text)+'.mp3';
+let audioSet=new Set();
+// 아이패드(사파리 기본 인식)는 <audio> 재생 뒤 인식 결과가 끊기는 문제(WebKit 321436)가 있어 TTS를 유지. 아이폰은 Whisper라 해당 없음
+const hasFile=(who,text)=>!(IOS&&!USE_W)&&audioSet.has(lineId(who,text));
+const audioReady=(async()=>{ // 만들어 둔 파일 목록. 못 받으면 전부 TTS
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+  try{const r=await fetch(AUDIO_DIR+'index.json',{cache:'no-cache',signal:c.signal});if(r.ok)audioSet=new Set(await r.json());}catch(e){}
+  clearTimeout(t);
+})();
+// 재생기는 하나만 만들어 계속 쓴다: 아이폰은 탭 안에서 재생을 시작한 재생기만 이후 자동 재생을 허용한다
+const player=new Audio();player.preload='auto';
+const SILENT_WAV='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+let playerOpen=false,curAudio=null; // curAudio: 재생 중인 파일 {fin}
+document.addEventListener('click',()=>{
+  if(playerOpen||curAudio||NOTTS()||(IOS&&!USE_W))return;
+  outMode();player.src=SILENT_WAV;
+  const p=player.play();playerOpen=true;
+  if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')playerOpen=false;dbg('player unlock '+(e&&e.name));});
+},true);
+function playFile(url,rate,on){
   return new Promise(res=>{
-    const a=new Audio();let done=false;
-    const fin=v=>{if(done)return;done=true;clearTimeout(t);a.oncanplaythrough=a.onloadedmetadata=a.onerror=null;try{a.removeAttribute('src');a.load();}catch(e){}res(v);};
-    const t=setTimeout(()=>fin(false),4000);
-    a.onloadedmetadata=a.oncanplaythrough=()=>fin(true);a.onerror=()=>fin(false);
-    a.preload='metadata';a.src=url;
+    if(curAudio)curAudio.fin('stopped');
+    const a=player,me={};let done=false,t=0;
+    const fin=(ok,why)=>{if(done)return;done=true;clearTimeout(t);a.onended=a.onerror=a.onplaying=a.onloadedmetadata=null;if(curAudio===me)curAudio=null;
+      if(ok!==true)try{a.pause();}catch(e){}
+      dbg('file '+(why||ok));if(on)on(ok===true?'end':'error',why);res(ok);};
+    me.fin=fin;curAudio=me;
+    outMode();
+    a.src=url;a.defaultPlaybackRate=a.playbackRate=rate;
+    a.onplaying=()=>{if(on)on('start');};
+    a.onended=()=>fin(true);a.onerror=()=>fin(false,'load error');
+    a.onloadedmetadata=()=>{clearTimeout(t);t=setTimeout(()=>fin(true),(a.duration||10)*1000/rate+3000);};
+    t=setTimeout(()=>fin(false,'timeout'),8000);
+    const p=a.play();if(p&&p.catch)p.catch(e=>fin(false,e&&e.name||'play failed'));
   });
 }
-function audioExists(id){
-  if(!id)return Promise.resolve(false);
-  if(audioCache.has(id))return audioCache.get(id);
-  const url=audioUrl(id);
-  const p=(async()=>{
-    try{
-      const r=await fetch(url,{method:'HEAD',cache:'no-cache'});
-      const ct=(r.headers.get('content-type')||'').toLowerCase();
-      if(r.ok)return !/text\/html/.test(ct); // SPA 서버가 404 대신 index.html을 주는 경우 제외
-      if(r.status===404||r.status===410)return false;
-    }catch(e){} // file:// 등 fetch 불가 → Audio로 확인
-    return probeByAudio(url);
-  })();
-  audioCache.set(id,p);
-  return p;
-}
-function preloadAudio(ids){for(const id of ids)if(id)audioExists(id);}
-function playFile(url,rate){
-  return new Promise(res=>{
-    const a=new Audio(url);let done=false,t=0;
-    const fin=ok=>{if(done)return;done=true;clearTimeout(t);a.onended=a.onerror=null;if(curAudio&&curAudio.a===a)curAudio=null;res(ok);};
-    curAudio={a,fin};
-    a.playbackRate=rate;a.onended=()=>fin(true);a.onerror=()=>fin(false);
-    a.onloadedmetadata=()=>{clearTimeout(t);t=setTimeout(()=>fin(true),(a.duration||10)*1000/rate+2000);};
-    t=setTimeout(()=>fin(false),8000);
-    const p=a.play();if(p&&p.catch)p.catch(()=>fin(false));
-  });
+// 세션에서 쓸 파일을 미리 받아 둔다 (문장 사이가 늘어지지 않게)
+async function preloadAudio(list){
+  await audioReady;
+  const urls=new Set();
+  for(const it of list)for(const [who,text] of [...promptSteps(it),...(it.ans?[modelStep(it)]:[])])if(hasFile(who,text))urls.add(lineUrl(who,text));
+  for(const u of urls)try{await (await fetch(u)).arrayBuffer();}catch(e){return;}
 }
 // 모든 음성 재생의 단일 진입점. who: 'S'(Sarah) | 'M'(Miller), opt.rate: 속도 배율(기본 S.rate)
 let hushGen=0;
-async function speakLine(text,who,audioId,opt){
+async function speakLine(text,who,opt){
   const rate=Math.min(2,(opt&&opt.rate)||S.rate),gen=hushGen;
-  if(audioId&&await audioExists(audioId)){
-    if(gen!==hushGen)return;
-    const r=await playFile(audioUrl(audioId),rate);
-    if(r)return; // true: 재생 완료, 'stopped': hush()로 중단
-  }
+  await audioReady;
   if(gen!==hushGen)return;
+  if(!NOTTS()&&hasFile(who,text)){
+    if(await playFile(lineUrl(who,text),rate))return; // true: 재생 완료, 'stopped': hush()로 중단
+    if(gen!==hushGen)return;
+  }
   return ttsSpeak(text,who,rate);
 }
 function hush(){
   hushGen++;
   if(TTS)speechSynthesis.cancel();
-  if(curAudio){const c=curAudio;curAudio=null;try{c.a.pause();}catch(e){}c.fin('stopped');}
+  if(curAudio)curAudio.fin('stopped');
 }
 
 // ───────── 음성 인식 ─────────
@@ -1264,31 +1275,28 @@ function buildItems(dids){
   }
   return out.map(x=>({...x,log:[],result:null}));
 }
-// 세션에서 쓸 audioId 목록 (미리 존재 확인)
-function sessionAudioIds(list){
-  const ids=new Set();
-  for(const it of list){if(it.aid)ids.add(it.aid);if(it.qaid)ids.add(it.qaid);}
-  for(const did of new Set(list.map(it=>it.did))){const D=dlgById(did);if(D)D.lines.forEach((l,i)=>ids.add(`${D.id}-L${i}`));}
-  return [...ids];
-}
-// 녹음 파일 제작용 목록: 콘솔에서 audioManifest() → [{id,who,text}]
+// 앱이 말하는 문장 전체 → [{id,who,text}] (음성 파일 제작용: tools/audio)
 function audioManifest(){
-  const out=[];
-  for(const D of DIALOGUES){
-    D.lines.forEach((l,i)=>out.push({id:`${D.id}-L${i}`,who:l.sp,text:l.t}));
-    (D.drills||[]).forEach((dr,di)=>{const sp=D.lines[dr.line].sp;
-      dr.o.forEach((o,k)=>out.push({id:`${D.id}-D${di}-R${k}`,who:sp,text:D.lines[dr.line].t.replace(dr.slot,o.w)}));
-      dr.t.forEach(([,a],k)=>out.push({id:`${D.id}-D${di}-T${k}`,who:sp,text:a}));});
-    (D.adapt||[]).forEach((a,k)=>out.push({id:`${D.id}-A${k}`,who:D.lines[a.line].sp,text:a.ans}));
-    (D.qs||[]).forEach((q,k)=>out.push({id:`${D.id}-Q${k}`,who:'miller',text:q}));
-  }
-  for(const it of buildFsiItems(WORKBOOK.map(w=>w.id))){
-    out.push({id:it.aid,who:'sarah',text:it.ans});
-    if(it.qaid)out.push({id:it.qaid,who:'miller',text:it.q});
-  }
-  return out;
+  const out=new Map(),add=(who,text)=>{if(text)out.set(lineId(who,text),{id:lineId(who,text),who,text});},keep=S.buildup;
+  try{
+    for(const buildup of [false,true]){
+      S.buildup=buildup;
+      for(const it of [...buildItems(DIALOGUES.map(d=>d.id)),...buildFsiItems(WORKBOOK.map(w=>w.id))]){
+        const steps=[...promptSteps(it),...promptSteps(it,true)];
+        if(it.ans)steps.push(modelStep(it));
+        for(const [who,text] of steps)add(who,text);
+      }
+    }
+  }finally{S.buildup=keep;}
+  for(const t of COACH_LINES)add('M',t);
+  for(const t of [...REACT,...REACT_LIKE,SOUND_LINE])add('S',t);
+  return [...out.values()];
 }
 window.audioManifest=audioManifest;
+const SOUND_LINE='This is a sound check.';
+// 채점 뒤 교관이 하는 말. evaluate()의 say('M',…)를 바꾸면 여기도 맞춘다 (빠진 말은 TTS로 나온다)
+const COACH_LINES=['Listen.','Repeat.','Good.','Correct.','Outstanding.','Well done.','Moving on.','Moving on. Listen.','Again.',
+  'Time. Again.','Negative. Again.','Time. Answer in English.','Full sentence, in English.','Time. Listen.','Negative. Listen.'];
 
 // ───────── 학습 기록 (localStorage "drill.v1") ─────────
 const STORE_KEY='drill.v1';
@@ -1391,7 +1399,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.9.1',FEEDBACK_TO='';
+const VERSION='v0.10.0',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1422,7 +1430,7 @@ $('soundCheck').onclick=()=>{
   const supported=TTS&&!!window.speechSynthesis&&typeof speechSynthesis.speak==='function'&&typeof SpeechSynthesisUtterance==='function';
   const deadline=performance.now()+5000;
   const events={};
-  let voice='None',heard='No answer yet',closed=false,failure='';
+  let voice='None',method='Preparing',heard='No answer yet',closed=false,failure='';
   const output=$('soundText');
   output.classList.add('hidden');
   $('copyStatus').textContent='';
@@ -1430,6 +1438,7 @@ $('soundCheck').onclick=()=>{
     if(closed)return;
     const pending=performance.now()<deadline?'Waiting':'No';
     $('soundFacts').textContent=[
+      'Playing with: '+method,
       'Speech output supported: '+(supported?'Yes':'No'),
       'English voices found: '+(supported?speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)).length:0),
       'Chosen voice: '+voice,
@@ -1458,14 +1467,30 @@ $('soundCheck').onclick=()=>{
       }
     }
   };
-  if(supported){
+  const viaTts=()=>{
+    if(!supported)return;
+    method='Speech synthesis';
     pickVoices();
-    ttsSpeak('This is a sound check.','S',1,check).catch(()=>{
+    ttsSpeak(SOUND_LINE,'S',1,check).catch(()=>{
       failure='Could not play the sentence.';
       update();
     });
-    speechSynthesis.addEventListener('voiceschanged',update);
-  }
+    update();
+  };
+  if(supported)speechSynthesis.addEventListener('voiceschanged',update);
+  // 훈련과 같은 순서: 음성 파일 → 실패하면 TTS
+  audioReady.then(async()=>{
+    if(closed)return;
+    if(!hasFile('S',SOUND_LINE)){viaTts();return;}
+    method='Audio file';update();
+    const r=await playFile(lineUrl('S',SOUND_LINE),1,(type,why)=>{
+      if(closed)return;
+      if(type==='error')failure='Audio file: '+(why||'stopped');
+      else events[type]='Yes';
+      update();
+    });
+    if(!r&&!closed)viaTts();
+  });
   update();
   const timer=setTimeout(update,5001);
   for(const answer of ['Yes','No']){
@@ -1489,6 +1514,7 @@ $('soundCheck').onclick=()=>{
     clearTimeout(timer);
     if(supported)speechSynthesis.removeEventListener('voiceschanged',update);
     if(check.stop)check.stop();
+    hush();
     show('home');
   };
 };
@@ -1611,7 +1637,7 @@ function startSession(list,label,opt){
   opt=opt||{};
   items=list;idx=0;session={label,start:Date.now(),topic:opt.topic||(list[0]&&list[0].topic),review:!!opt.review,committed:new Set(),mastered:[],weak:[],recall:[],sets:[],missed:{}};
   session.fsi=session.topic==='fsi';
-  preloadAudio(sessionAudioIds(list));
+  preloadAudio(list).catch(()=>{});
   wakeOn();
   $('steps').innerHTML=stagesOf().map(x=>`<span>${x}</span>`).join('');
   document.body.classList.toggle('blind',!!S.blind);
@@ -1663,7 +1689,7 @@ async function say(who,text,tk,opt){
   if(tk!==tok)return;
   if(opt&&opt.panel!=null)comicLine(opt.panel);
   const d=addLine(who,text,opt);d.classList.add('speaking');
-  await speakLine(text,who,opt&&opt.aid,opt);d.classList.remove('speaking');
+  await speakLine(text,who,opt);d.classList.remove('speaking');
 }
 const hidden=it=>it.kind==='listen'||it.kind==='role'||it.kind==='final';
 // 대화 줄 i를 화자 목소리로
@@ -1826,7 +1852,7 @@ $('comicStart').onclick=()=>{
   if(phase!=='comic')return;
   $('practice').classList.remove('hidden');
   comicForItem(items[idx]);
-  if(idx===0&&TTS&&!NOTTS()){ // iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
+  if(idx===0&&TTS&&!NOTTS()&&!hasFile('M','Good.')){ // 음성 파일을 쓰면 필요 없음. iOS 잠금 해제: 탭 이벤트 안에서 실제 문장을 한 번 말해야 이후 TTS가 허용됨 (빈 문자열·볼륨 0은 무시됨)
     if(speechSynthesis.speaking||speechSynthesis.pending)hush();
     const u=new SpeechSynthesisUtterance('Ready.');u.lang='en-US';if(vM)u.voice=vM;u.rate=1.1;
     outMode();window.__utt=u;try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);
