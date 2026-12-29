@@ -105,6 +105,8 @@ body.blind #card{cursor:pointer}
 .fb .d .miss{color:var(--bad);text-decoration:underline wavy;text-underline-offset:3px}
 .fb .d .extra{color:var(--bad);text-decoration:line-through}
 .fb .d .hit{color:var(--ok)}
+#hint .gap{display:inline-block;width:2.2em;border-bottom:2px solid var(--bad)}
+#hint .extra{color:var(--bad);text-decoration:line-through}
 .ansbox{cursor:pointer;margin-top:8px;font-size:1.05rem;padding:8px 12px;border-radius:10px;border:1px dashed var(--acc)}
 .ansbox small{display:block;color:var(--mute);font-size:.75rem}
 .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -179,7 +181,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.10.0</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.11.0</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -227,7 +229,8 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
   </div>
   <div class="card note" id="howNote">
     <b>진행 방식 — 만화 대화 연습</b> (일상·비즈니스·여행·긴급상황 대화문 24개에서 골라 출제) — 대화문마다 ① 듣기(만화를 보면서 대화 전체, 지금 말하는 칸 강조 · 문장 숨김) → ② 따라하기(그 줄의 칸을 보며 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
-    단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.
+    단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.<br>
+    드릴(대체·변형)과 응용에서 처음 틀리면 틀린 자리만 빈칸으로 보여 줍니다. 그래도 못 고친 문장은 약점 노트에 담겨 다음 날부터 '오늘 복습'에 먼저 나옵니다.
   </div>
 </section>
 
@@ -295,6 +298,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
   </div>
   <div class="card"><h2>주제별 마스터 비율 <span class="note">(대화문·세트 box 4~5)</span></h2><div class="bars" id="stMaster"></div></div>
   <div class="card"><h2>가장 약한 대화문 3개</h2><div id="stWeakDlg"></div></div>
+  <div class="card"><h2>💡 힌트와 약점 노트</h2><div id="stNotes"></div></div>
   <div class="card"><h2>📒 단어장</h2><div id="stVocab"></div></div>
   <div class="card" id="stWeakCard"><h2>가장 약한 패턴 5개 <span class="note">(이전 패턴 과정)</span></h2><div id="stWeak"></div></div>
   <div class="row">
@@ -948,15 +952,57 @@ function reviewQueue(topic,st=loadStore()){
   return {due:queue.filter(r=>r.due<=today),next:queue.length?queue[0].due:null};
 }
 function renderReview(st){
-  const {due,next}=reviewQueue(S.topic,st),btn=$('weakBtn');
-  btn.disabled=!due.length;
-  btn.textContent=due.length?`오늘 복습 (${due.length})`:'오늘 복습 없음';
-  $('nextReview').textContent=!due.length&&next?
+  const q=reviewQueue(S.topic,st),due=q.due,notes=notesOf(S.topic,st),nd=notes.filter(n=>n.due).length,btn=$('weakBtn');
+  const next=notes.length?seoulDay(new Date(Date.now()+864e5)):q.next; // 오늘 낼 것이 없을 때 남은 약점 문장은 모두 내일 차례
+  btn.disabled=!due.length&&!nd;
+  btn.textContent=btn.disabled?'오늘 복습 없음':`오늘 복습 (${[due.length||'',nd?`약점 문장 ${nd}`:''].filter(Boolean).join(' · ')})`;
+  $('nextReview').textContent=btn.disabled&&next?
     `다음 복습: ${Number(next.slice(5,7))}월 ${Number(next.slice(8))}일`:'';
 }
 function pickWeakFsi(rounds){
   const w=reviewQueue('fsi').due.slice(0,rounds*4);
   return w.sort((a,b)=>FSI_TYPES.indexOf(a.type)-FSI_TYPES.indexOf(b.type)).map(r=>r.id);
+}
+// ───────── 힌트 한 번 + 약점 노트 (v0.11.0, docs/intent/hint-once.md) ─────────
+// st.hints={given,fixed}: 힌트를 준 횟수·힌트 뒤 스스로 고친 횟수
+// st.notes[aid]={did,said,ans,at}: 힌트로도 못 고친 문장. at 다음 날부터 '오늘 복습'에 나오고, 그때 첫 시도에 맞히면 지운다
+const HINT_MIN=0.5,NOTE_MAX=50,NOTE_ROUND=10,NOTE_ID='#note';
+const canHint=it=>['sub','trans','adapt'].includes(it.kind)||(['fslot','ftrans'].includes(it.kind)&&it.k>0);
+const noteDue=n=>seoulDay(new Date(n.at))<seoulDay(new Date());
+// 연습 방식별 약점 문장 [{aid,due,it}] 오래된 순. 문장 데이터가 바뀌어 짝이 없는 기록은 뺀다
+function notesOf(topic,st=loadStore()){
+  const built={},out=[];
+  for(const [aid,n] of Object.entries(st.notes).sort(([,a],[,b])=>String(a.at).localeCompare(String(b.at)))){
+    if(!n||!Number.isFinite(Date.parse(n.at))||!!wbById(n.did)!==(topic==='fsi'))continue;
+    const list=built[n.did]||(built[n.did]=topic==='fsi'?buildFsiItems([n.did]):buildItems([n.did]));
+    const it=list.find(x=>x.aid===aid&&x.ans===n.ans&&canHint(x));
+    if(it)out.push({aid,due:noteDue(n),it});
+  }
+  return out;
+}
+// 오늘 복습 앞에 낼 문항. id를 따로 두어 대화문·세트의 복습 단계(box)에는 영향을 주지 않는다
+function noteItems(topic){
+  const list=notesOf(topic).filter(n=>n.due).slice(0,NOTE_ROUND).map(n=>({...n.it,id:n.it.did+NOTE_ID,note:true}));
+  const dids=[...new Set(list.map(it=>it.did))];
+  return dids.flatMap(id=>list.filter(it=>it.did===id)); // 같은 상황끼리 모아 만화를 한 번만 보여 준다
+}
+// 채점할 때마다 호출(it.log에 이번 시도가 들어간 뒤). '틀린 문항 다시'는 방금 정답을 본 뒤라 횟수·삭제에서 뺀다
+function trackHint(it,ok){
+  if(!canHint(it))return;
+  const st=loadStore(),n=st.notes[it.aid],now=new Date().toISOString(),tries=it.log.length;
+  if(tries===1){
+    if(session.review||!n&&!it.hinted)return;
+    if(it.hinted)st.hints.given++;
+    if(n&&!ok)n.at=now;
+    else if(n&&noteDue(n))delete st.notes[it.aid];
+  }else if(tries===2&&it.hinted){
+    if(ok&&!session.review)st.hints.fixed++;
+    if(!ok){
+      st.notes[it.aid]={did:it.did,said:it.log[1].said||it.log[0].said,ans:it.ans,at:now};
+      Object.entries(st.notes).sort(([,a],[,b])=>String(b.at).localeCompare(String(a.at))).slice(NOTE_MAX).forEach(([k])=>delete st.notes[k]);
+    }
+  }else return;
+  saveStore(st);
 }
 const setTitle=id=>{const W=wbById(id);if(W)return W.title;const D=dlgById(id);return D?D.lines[0].t+' …':id;};
 const STAGES=['① Listen','② Repeat','③ Drill','④ Apply','⑤ Talk','⑥ Recall'];
@@ -1296,7 +1342,7 @@ window.audioManifest=audioManifest;
 const SOUND_LINE='This is a sound check.';
 // 채점 뒤 교관이 하는 말. evaluate()의 say('M',…)를 바꾸면 여기도 맞춘다 (빠진 말은 TTS로 나온다)
 const COACH_LINES=['Listen.','Repeat.','Good.','Correct.','Outstanding.','Well done.','Moving on.','Moving on. Listen.','Again.',
-  'Time. Again.','Negative. Again.','Time. Answer in English.','Full sentence, in English.','Time. Listen.','Negative. Listen.'];
+  'Try again.','Time. Again.','Negative. Again.','Time. Answer in English.','Full sentence, in English.','Time. Listen.','Negative. Listen.'];
 
 // ───────── 학습 기록 (localStorage "drill.v1") ─────────
 const STORE_KEY='drill.v1';
@@ -1305,10 +1351,10 @@ function loadStore(){
     const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
     if(d&&typeof d==='object'){
       const obj=x=>(x&&typeof x==='object'&&!Array.isArray(x))?x:{};
-      return {...d,patterns:obj(d.patterns),dialogues:obj(d.dialogues),words:obj(d.words),fsi:obj(d.fsi),sessions:Array.isArray(d.sessions)?d.sessions:[]};
+      return {...d,patterns:obj(d.patterns),dialogues:obj(d.dialogues),words:obj(d.words),fsi:obj(d.fsi),notes:obj(d.notes),hints:{given:0,fixed:0,...obj(d.hints)},sessions:Array.isArray(d.sessions)?d.sessions:[]};
     }
   }catch(e){}
-  return {patterns:{},dialogues:{},words:{},fsi:{},sessions:[]};
+  return {patterns:{},dialogues:{},words:{},fsi:{},notes:{},hints:{given:0,fixed:0},sessions:[]};
 }
 function saveStore(d){try{localStorage.setItem(STORE_KEY,JSON.stringify(d));return true;}catch(e){return false;}}
 function clearStore(){try{localStorage.removeItem(STORE_KEY);return true;}catch(e){return false;}}
@@ -1329,6 +1375,7 @@ function dlgRec(st,id){const r=st.dialogues[id]||{};return {seen:r.seen||0,recal
 // 대화문 하나의 문항이 끝나면 기록 갱신. 대화 암기율 = 전체 암기(final) 줄별 첫 시도 정답 비율
 // 80% 이상 box+1, 미만 box=1. 전체 암기를 끝내지 못했으면 box는 그대로. 복습 세션은 기록하지 않음.
 function commitDialogue(id){
+  if(id.endsWith(NOTE_ID))return;
   if(session&&session.fsi){commitFsi(id);return;}
   if(!session||session.review||session.committed.has(id))return;
   const all=items.filter(it=>it.id===id&&it.kind!=='listen'),its=all.filter(it=>it.result||it.log.length);
@@ -1387,7 +1434,7 @@ function commitPattern(id){
 }
 function saveSession(answered,firstTryOk){
   const st=loadStore();
-  const now=new Date().toISOString(),dids=[...new Set(items.map(it=>it.did))];
+  const now=new Date().toISOString(),dids=[...new Set(items.filter(it=>!it.note).map(it=>it.did))];
   const missed=Object.entries(session.missed).map(([w,m])=>({w,n:m.n,did:m.did}));
   const x={date:now,topic:session.topic,answered,firstTryOk,ids:dids,dids,review:!!session.review,missed:missed.map(m=>m.w)};
   if(session.recall.length){x.recall=session.recall;x.recallAvg=session.recall.reduce((a,b)=>a+b.rate,0)/session.recall.length;}
@@ -1399,7 +1446,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.10.0',FEEDBACK_TO='';
+const VERSION='v0.11.0',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -1424,7 +1471,7 @@ function seg(el,opts,cur,on){
   }
 }
 const HOW_DLG=$('howNote').innerHTML;
-const HOW_FSI='<b>진행 방식 — 3초 패턴 반복 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.';
+const HOW_FSI='<b>진행 방식 — 3초 패턴 반복 (외교관 3초 패턴 반사)</b> — 1라운드 = 4대 훈련 각 1세트: ① 슬롯 교체(뼈대 문장의 끝 슬롯만 바꿔 말하기) → ② 즉석 변형(긍정 → 부정 → 의문 → 완료/진행 4연타) → ③ 기습 응답(상대 질문에 원어민처럼 즉답) → ④ 눈덩이(3단어 핵을 4박자 장문으로 키우기).<br>응답 시간은 자동으로 정해집니다(교체·변형 3초, 기습 응답 2초, 눈덩이 3→6초). 생각하지 말고 입이 먼저 나가게 하는 훈련이에요. 세트의 첫 시도 정답률이 80% 이상이면 다음 복습 단계로 올라갑니다.<br>슬롯 교체와 즉석 변형에서 처음 틀리면 틀린 자리만 빈칸으로 보여 줍니다. 그래도 못 고친 문장은 약점 노트에 담겨 다음 날부터 \'오늘 복습\'에 먼저 나옵니다.';
 $('soundCheck').onclick=()=>{
   show('soundPanel');
   const supported=TTS&&!!window.speechSynthesis&&typeof speechSynthesis.speak==='function'&&typeof SpeechSynthesisUtterance==='function';
@@ -1630,8 +1677,9 @@ $('startBtn').onclick=()=>{
 };
 $('weakBtn').onclick=()=>{
   const F=S.topic==='fsi',dids=F?pickWeakFsi(S.dcount):pickWeakDialogues(S.topic,S.dcount);
-  if(!dids.length)return;
-  startSession(F?buildFsiItems(dids):buildItems(dids),nameOf(S.topic)+' (오늘 복습)',{topic:S.topic});
+  const list=[...noteItems(S.topic),...(F?buildFsiItems(dids):buildItems(dids))];
+  if(!list.length)return;
+  startSession(list,nameOf(S.topic)+' (오늘 복습)',{topic:S.topic});
 };
 function startSession(list,label,opt){
   opt=opt||{};
@@ -1695,11 +1743,12 @@ const hidden=it=>it.kind==='listen'||it.kind==='role'||it.kind==='final';
 // 대화 줄 i를 화자 목소리로
 function lineStep(it,i,opt){const D=dlgById(it.did),l=D.lines[i];return [VOICE[l.sp],l.t,{aid:`${D.id}-L${i}`,secret:true,hide:hidden(it),panel:i,...(opt||{})}];}
 function modelStep(it){return [it.who||'S',it.ans,{aid:it.aid,secret:true,hide:hidden(it),rate:S.rate*(it.rate||1)}];}
-function posOf(it){const g=items.filter(x=>x.did===it.did&&x.kind===it.kind&&x.role===it.role);return [g.indexOf(it)+1,g.length];}
+function posOf(it){const g=items.filter(x=>x.id===it.id&&x.kind===it.kind&&x.role===it.role);return [g.indexOf(it)+1,g.length];}
 function renderItem(){
   const it=items[idx],D=dlgById(it.did);
-  const dids=[...new Set(items.map(x=>x.did))];
-  $('meta').innerHTML=`<b>${esc(it.fsi?"Workbook":it.topic)}</b> · ${it.fsi?'Set':'Dialogue'} ${dids.indexOf(it.did)+1}/${dids.length}<br>Item ${idx+1}/${items.length}`;
+  const dids=[...new Set(items.filter(x=>!x.note).map(x=>x.did))],weak=items.filter(x=>x.note);
+  const where=it.note?`Weak sentence ${weak.indexOf(it)+1}/${weak.length}`:`${it.fsi?'Set':'Dialogue'} ${dids.indexOf(it.did)+1}/${dids.length}`;
+  $('meta').innerHTML=`<b>${esc(it.fsi?"Workbook":it.topic)}</b> · ${where}<br>Item ${idx+1}/${items.length}`;
   $('progBar').style.width=(idx/items.length*100)+'%';
   [...$('steps').children].forEach((s,i)=>{s.className=i===it.stage?'cur':i<it.stage?'done':'';});
   const [p,n]=posOf(it),pn=`(${p}/${n})`;
@@ -1744,6 +1793,7 @@ function updatePill(){
 // 문항 시작(또는 다시 듣기) 때 재생할 순서: [who, text, opt]
 function promptSteps(it,replay){
   const M=t=>['M',t,{}],s=[];
+  if(it.note)replay=true; // 약점 문장은 앞 문항 없이 따로 나오므로 원래 문장부터 들려준다
   if(it.echo)return [M('Listen.'),modelStep(it),M('Repeat.')];
   switch(it.kind){
     case 'listen':{
@@ -1775,6 +1825,7 @@ function promptSteps(it,replay){
     case 'adapt':
       if(it.k===0&&!replay)s.push(M('Now change the dialogue.'));
       it.ctx.forEach(i=>s.push(lineStep(it,i)));
+      if(it.note)s.push(lineStep(it,it.line));
       s.push(M(it.cmd));return s;
     case 'comm':
       if(it.k===0&&!replay)s.push(M('Free conversation.'));
@@ -1782,7 +1833,7 @@ function promptSteps(it,replay){
     // 워크북(3초 패턴 반복)
     case 'fslot':
       if(!it.k){if(!replay)s.push(M('Slot drill. Listen and repeat.'));s.push(modelStep(it));}
-      else{if(it.k===1&&!replay)s.push(M('Change the slot. Fast.'));s.push(M(it.cue+'.'));}
+      else{if(it.note)s.push(['S',it.frame.replace('[ ]',wbById(it.did).fills[0][0]),{aid:`${it.did}-K0`,secret:true}]);if(it.k===1&&!replay)s.push(M('Change the slot. Fast.'));s.push(M(it.cue+'.'));}
       return s;
     case 'ftrans':
       if(!it.k){if(!replay)s.push(M('Transformation. Listen and repeat.'));s.push(modelStep(it));}
@@ -1864,7 +1915,7 @@ async function runItem(replay,started){
   if(idx>=items.length){finish();return;}
   const it=items[idx];
   if(!replay)renderItem();else{chat.innerHTML='';$('heard').textContent='';}
-  if(!started&&!replay&&(idx===0||items[idx-1].did!==it.did)){
+  if(!started&&!replay&&(idx===0||items[idx-1].id!==it.id)){
     showComic(it.did);
     return;
   }
@@ -2267,6 +2318,19 @@ function diffHTML(exp,said){
   const s=b.length?b.map((w,i)=>B[i]?esc(w):`<span class="extra">${esc(w)}</span>`).join(' '):'(No response)';
   return `<div class="d">Answer: ${e}</div><div class="d">Your answer: ${s}</div>`;
 }
+// 힌트: 정답에서 틀린 자리만 빈칸. 정답 단어는 DOM에도 넣지 않는다. 군말만 붙은 오답은 빈칸이 없으므로 내 답에서 군말만 표시한다
+function hintHTML(exp,said){
+  const a=norm(exp),b=norm(said),[A,B]=lcsMark(a,b);
+  const words=A.includes(false)?a.map((w,i)=>A[i]?esc(w):'<span class="gap" role="img" aria-label="blank"></span>'):b.map((w,i)=>B[i]?esc(w):`<span class="extra">${esc(w)}</span>`);
+  return `<div id="hint">${words.join(' ')}</div>`;
+}
+// 힌트는 늘 보이는 문장 상자에 띄운다(블라인드 모드에서도). 다음 채점 때 원래 문장으로 되돌린다
+function showHint(it,html){
+  const base=it.m||it.base||it.frame;
+  $('qq').className='model'+lenClass(base.length>it.ans.length?base:it.ans);
+  secret($('qq'),html,{force:true}).hint=true;
+}
+function dropHint(){secrets=secrets.filter(x=>!x.hint);paintSecrets();}
 // 틀린 단어 수집(단어장): 정답에서 빠진 내용어
 const STOP=new Set('a an the to of in on at for and or but is am are was were be been do does did not i you he she it we they me my your his her our their this that these those there here can could will would should shall may have has had just so too very some any with from by as if then please yes no okay oh how what where when why who which'.split(' '));
 function noteMissed(it,said){
@@ -2294,6 +2358,10 @@ async function evaluate(alts,reason){
     return;
   }
   it.log.push({said:r.said,score:r.score,ok:r.ok,why:r.why||''});
+  // 첫 실수: 모범 문장 대신 힌트 한 번. 무응답이거나 거의 다 틀리면 바로 모범 문장
+  if(it.log.length===1)it.hinted=!r.ok&&!!r.said&&canHint(it)&&r.score>=HINT_MIN;
+  else if(it.hinted)dropHint();
+  trackHint(it,r.ok);
   if(!r.ok)noteMissed(it,r.said);
   if(r.ok){
     it.result=it.log.length===1?'first':'retry';
@@ -2301,6 +2369,16 @@ async function evaluate(alts,reason){
     if(it.kind==='comm')await say('S',reaction(r.said),tk);
     else if(!memo)await say('M',pick(['Good.','Correct.','Outstanding.','Well done.']),tk);
     await wait(memo?150:350);if(tk===tok)next();
+    return;
+  }
+  if(it.hinted&&it.log.length===1){
+    updatePill();showHint(it,hintHTML(r.exp||it.ans,r.said));
+    const tip=it.fsi?fsiTip(r.said).replace(/: [^:]*$/,''):''; // 교정 포인트의 예문은 정답을 드러내므로 규칙만
+    fb.innerHTML=`<div class="fb bad"><div class="t">❌ Try again${pct}</div>${tip?`<div class="d">💡 ${esc(tip)}</div>`:''}<div class="d">Your answer: ${esc(r.said)}</div></div>`;
+    await say('M','Try again.',tk);
+    if(tk!==tok)return;
+    await wait(650);if(tk!==tok)return;
+    phase='answer';startAnswer();
     return;
   }
   let why=r.why||'';
@@ -2423,8 +2501,9 @@ function finish(){
   [...new Set(done.map(it=>it.id))].forEach(commitDialogue);
   if(n)saveSession(n,first);
   const acc=n?Math.round(first/n*100):0;
+  const nd=new Set(items.filter(it=>!it.note).map(it=>it.did)).size,nw=items.filter(it=>it.note).length;
   const cnt=k=>done.filter(it=>it.result===k).length;
-  $('repSub').textContent=`${session.label} · ${session.fsi?'세트':'대화문'} ${new Set(items.map(it=>it.did)).size}개 · ${n}/${items.filter(it=>it.kind!=='listen').length}문항 · ${Math.max(1,Math.round((Date.now()-session.start)/60000))}분`;
+  $('repSub').textContent=`${session.label} · ${[nd&&`${session.fsi?'세트':'대화문'} ${nd}개`,nw&&`약점 문장 ${nw}개`].filter(Boolean).join(' · ')} · ${n}/${items.filter(it=>it.kind!=='listen').length}문항 · ${Math.max(1,Math.round((Date.now()-session.start)/60000))}분`;
   $('repAcc').textContent=n?acc+'%':'—';
   $('repStats').innerHTML=[['first','1차 정답'],['retry','재시도 정답'],['fail','실패'],['skip','건너뜀']].map(([k,l])=>`<div><b>${cnt(k)}</b>${l}</div>`).join('');
   $('repBars').innerHTML=stagesOf().map((s,i)=>{
@@ -2440,7 +2519,7 @@ function finish(){
       if(W)html+=`<div class="pt">${esc(TOPIC_NAME.fsi)} · ${esc(W.id)} · ${esc(W.title)}</div>`;
       else html+=`<div class="pt">${esc(TOPIC_NAME[it.topic]||'')} · ${esc(it.did)}</div>`+(D?`<div class="note">${esc(D.k)}</div><details class="tbl"><summary>대화문 보기</summary>${D.lines.map(l=>`<div class="line ${l.sp==='sarah'?'s':'m'}" style="margin-top:4px"><span class="who">${ROLE_NAME[l.sp]}</span>${esc(l.t)}</div>`).join('')}</details>`:'');
     }
-    const label=itemLabel(it),ans=it.kind==='comm'?'':it.accept?it.accept.join(' / '):it.ans;
+    const label=(it.note?'약점 문장 · ':'')+itemLabel(it),ans=it.kind==='comm'?'':it.accept?it.accept.join(' / '):it.ans;
     const said=it.log.map((l,i)=>`${i+1}차: ${l.said?`“${esc(l.said)}”`:'(응답 없음)'}${l.score!=null?` ${Math.round(l.score*100)}%`:''}`).join('<br>')||'(시도 없음)';
     html+=`<div class="rp"><div class="h"><span class="s">${esc(label)}</span><span class="badge ${it.result}">${L[it.result]}</span></div>
       ${ans?`<div class="e">${esc(ans)}</div>`:''}${it.ko?`<div class="s">🇰🇷 ${esc(it.ko)}</div>`:''}<div class="s">${said}</div></div>`;
@@ -2449,7 +2528,7 @@ function finish(){
   const wrong=done.filter(it=>!(it.log[0]&&it.log[0].ok));
   $('retryWrongBtn').disabled=!wrong.length;
   const base=session.label.replace(/ \(복습\)$/,'');
-  $('retryWrongBtn').onclick=()=>startSession(wrong.map(it=>({...it,log:[],result:null,echo:false,echoOk:undefined})),base+' (복습)',{topic:session.topic,review:true});
+  $('retryWrongBtn').onclick=()=>startSession(wrong.map(it=>({...it,log:[],result:null,echo:false,echoOk:undefined,hinted:false})),base+' (복습)',{topic:session.topic,review:true});
   $('followBtn').classList.toggle('hidden',session.fsi||!n);
   fbCtx={topic:session.topic,ids:done.slice(-5).map(itemRef)};setFeedbackLinks();
   renderRepRecall();renderRepWords();renderRepPatterns();
@@ -2550,6 +2629,11 @@ function vocabHTML(st){
     <div class="pt">새 단어 <span class="note">(학습한 대화문 ${seen.length}개)</span></div>${nw||'<p class="note" style="margin:4px 0">대화문을 학습하면 여기에 모입니다.</p>'}
     ${ex?`<details class="tbl"><summary>드릴 대체 표현</summary>${ex}</details>`:''}`;
 }
+function notesHTML(st){
+  const h=st.hints,ns=Object.values(st.notes).filter(n=>n&&n.ans).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  return `<div>힌트 뒤 스스로 고친 비율 <b>${h.given?Math.round(h.fixed/h.given*100)+'%':'—'}</b> <span class="note">(힌트 ${h.given}번 중 ${h.fixed}번)</span></div>
+    <div class="pt">약점 문장 ${ns.length}개 <span class="note">(복습에서 첫 시도에 맞히면 사라져요)</span></div>${ns.map(n=>`<div class="weak"><div class="s">내가 한 말: ${esc(n.said)}</div><div><b>${esc(n.ans)}</b></div></div>`).join('')||'<p class="note" style="margin:4px 0">아직 없습니다.</p>'}`;
+}
 function renderStats(){
   const st=loadStore();
   const total=st.sessions.length,learned=Object.values(st.patterns).filter(r=>r&&r.seen).length;
@@ -2573,6 +2657,7 @@ function renderStats(){
     return `<div class="b"><span>${esc(TOPIC_NAME[k])}</span><span class="tr"><i style="width:${v}%"></i></span><span>${v}% (${m}/${ds.length})</span></div>`;
   }).join('');
   $('stWeakDlg').innerHTML=weakDialoguesHTML(st,3);
+  $('stNotes').innerHTML=notesHTML(st);
   $('stVocab').innerHTML=vocabHTML(st);
   // (이전) 가장 약한 패턴: box 낮은 순 → 첫 시도 성공률 낮은 순 → 오래 안 본 순
   const weak=Object.entries(st.patterns).filter(([id,r])=>r&&r.seen&&(r.box||1)<4&&patById(id))
@@ -2596,7 +2681,7 @@ $('exportBtn').onclick=async()=>{
   else{$('stMsg').textContent='자동 복사가 안 돼요. 아래 내용을 길게 눌러 복사하세요.';$('stDump').innerHTML=`<textarea class="dump" readonly>${esc(json)}</textarea>`;}
 };
 $('resetBtn').onclick=()=>{
-  if(!confirm('모든 학습 기록(대화문·패턴 단계, 대화 암기율, 단어장, 세션, 연속 학습일)을 삭제할까요? 되돌릴 수 없습니다.'))return;
+  if(!confirm('모든 학습 기록(대화문·패턴 단계, 대화 암기율, 단어장, 약점 노트, 세션, 연속 학습일)을 삭제할까요? 되돌릴 수 없습니다.'))return;
   const ok=clearStore();renderStats();$('stMsg').textContent=ok?'기록을 초기화했습니다.':'초기화에 실패했습니다.';
 };
 $('followBtn').onclick=()=>startSession(buildFsiItems([pickFollowSet()]),MODE_NAME.fsi,{topic:'fsi'});
