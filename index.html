@@ -181,7 +181,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
 
 <!-- HOME -->
 <section id="home">
-  <h1>🎖️ Comic Drill <span class="ver">dev v0.11.0</span></h1>
+  <h1>🎖️ Comic Drill <span class="ver">dev v0.11.1</span></h1>
   <p class="sub">미군 ASTP/DLI 방식 영어 말하기 훈련 · Capt. Sarah(원어민) & Sgt. Miller(교관)</p>
   <div id="envWarn" class="warnbox hidden"></div>
   <div class="card">
@@ -229,7 +229,7 @@ textarea.dump{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;backg
   </div>
   <div class="card note" id="howNote">
     <b>진행 방식 — 만화 대화 연습</b> (일상·비즈니스·여행·긴급상황 대화문 24개에서 골라 출제) — 대화문마다 ① 듣기(만화를 보면서 대화 전체, 지금 말하는 칸 강조 · 문장 숨김) → ② 따라하기(그 줄의 칸을 보며 2회, 두 번째는 더 빠르게) → ③ 드릴(반복·대체 3개·변형 2개) → ④ 응용(새 큐로 줄 바꾸기) → ⑤ 대화(자유 질문 2개) → ⑥ 암기(Sarah 역 → Miller 역 → 대본 없이 전체).<br>
-    단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.<br>
+    단어 일치율 85% 이상이고 큐가 들어 있으면 정답입니다. 단, 바꿔 말하는 문항에서 바꾸기 전 문장에 더 가까우면 오답입니다. 암기 단계는 같은 줄을 2번 틀리면 모델 문장을 듣고 따라 말한 뒤 넘어갑니다. 전체 암기의 줄별 첫 시도 정답률이 <b>대화 암기율</b>이며, 80% 이상이면 다음 복습 단계로 올라갑니다.<br>
     드릴(대체·변형)과 응용에서 처음 틀리면 틀린 자리만 빈칸으로 보여 줍니다. 그래도 못 고친 문장은 약점 노트에 담겨 다음 날부터 '오늘 복습'에 먼저 나옵니다.
   </div>
 </section>
@@ -1090,11 +1090,14 @@ function judge(it,alts){
     return best;
   }
   const exps=(it.accept||[it.ans]),cue=it.cue?norm(it.cue):null;let best=null;
+  const from=it.m||it.base,orig=canHint(it)&&from?norm(from):null; // 바꾸기 전 문장
   for(const e of exps){const exp=norm(e);
   for(const a of alts){
     // 워크북: 흔한 문법 실수(didn't sent 등)는 일치율이 높아도 오답
-    const tk=norm(a),score=sim(exp,tk),cueOK=!cue||hasSeq(tk,cue),bad=!!(it.fsi&&fsiTip(a)),ok=score>=PASS&&cueOK&&!bad;
-    const r={said:a,score,ok,cueOK,bad,exp:e};
+    const tk=norm(a),score=sim(exp,tk),cueOK=!cue||hasSeq(tk,cue),bad=!!(it.fsi&&fsiTip(a));
+    // 한 단어만 바꾸는 문항은 안 바꾸고 말해도 85%를 넘으므로, 정답보다 바꾸기 전 문장에 더 가까우면 오답 (v0.11.1)
+    const same=!!orig&&sim(orig,tk)>score,ok=score>=PASS&&cueOK&&!bad&&!same;
+    const r={said:a,score,ok,cueOK,bad,same,exp:e};
     if(!best||(r.ok&&!best.ok)||(r.ok===best.ok&&r.score>best.score))best=r;
   }}
   return best;
@@ -1446,7 +1449,7 @@ function saveSession(answered,firstTryOk){
 
 // ───────── 의견 보내기 (메일): 버전·주제·최근 문항·기기를 미리 채움 ─────────
 // 받는 주소는 FEEDBACK_TO 한 줄에만 둔다. 비어 있으면 버튼을 숨긴다.
-const VERSION='v0.11.0',FEEDBACK_TO='';
+const VERSION='v0.11.1',FEEDBACK_TO='';
 let fbCtx=null; // {topic, ids} — 마지막 훈련
 const itemRef=it=>it.aid||it.qaid||`${it.did}-${it.kind}${it.line!=null?'-L'+it.line:''}${it.k!=null?'-'+it.k:''}`;
 function mailtoHref(){
@@ -2386,6 +2389,7 @@ async function evaluate(alts,reason){
     if(!r.said)why='No response';
     else if(it.kind==='comm')why=!r.en?'Answer in English':`${APP_MIN_WORDS}+ words required (${r.words} words)`;
     else if(r.bad)why='Check your grammar';
+    else if(r.same&&r.score>=PASS)why='Change the sentence — That is the original';
     else if(!r.cueOK)why=`Missing cue “${it.cue}”`;
     else why='Match below 85% ';
   }
